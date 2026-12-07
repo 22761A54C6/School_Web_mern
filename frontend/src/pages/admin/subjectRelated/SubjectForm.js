@@ -191,7 +191,7 @@ const Container = styled.div`
   align-items: center;
   justify-content: center;
   padding: 24px;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(180deg, #FFFDF6 0%, #E0F2FE 100%);
 `;
 
 const StyledCard = styled(Card)`
@@ -211,7 +211,7 @@ const StyledCard = styled(Card)`
 `;
 
 const HeaderSection = styled.div`
-  background: linear-gradient(135deg, #7f56da 0%, #9c6ade 100%);
+  background: linear-gradient(135deg, #0EA5E9 0%, #38BDF8 100%);
   color: white;
   padding: 32px 24px;
   display: flex;
@@ -332,13 +332,13 @@ const StyledTextField = styled(TextField)`
       
       &:hover {
         .MuiOutlinedInput-notchedOutline {
-          border-color: #7f56da;
+          border-color: #0EA5E9;
         }
       }
       
       &.Mui-focused {
         .MuiOutlinedInput-notchedOutline {
-          border-color: #7f56da;
+          border-color: #0EA5E9;
           border-width: 2px;
         }
       }
@@ -364,8 +364,8 @@ const AddSubjectButton = styled(Button)`
     font-weight: 600;
     text-transform: none;
     font-size: 16px;
-    border-color: #7f56da;
-    color: #7f56da;
+    border-color: #0EA5E9;
+    color: #0EA5E9;
     transition: all 0.3s ease;
     
     &:hover {
@@ -373,7 +373,7 @@ const AddSubjectButton = styled(Button)`
       background-color: #f8fafc;
       color: #6b46c1;
       transform: translateY(-1px);
-      box-shadow: 0 4px 12px rgba(127, 86, 218, 0.2);
+      box-shadow: 0 4px 12px rgba(14, 165, 233, 0.2);
     }
   }
 `;
@@ -386,7 +386,7 @@ const SubmitSection = styled.div`
 
 const SubmitButton = styled(Button)`
   && {
-    background: linear-gradient(135deg, #7f56da 0%, #9c6ade 100%);
+    background: linear-gradient(135deg, #0EA5E9 0%, #38BDF8 100%);
     border-radius: 12px;
     padding: 12px 32px;
     font-weight: 600;
@@ -397,7 +397,7 @@ const SubmitButton = styled(Button)`
     &:hover {
       background: linear-gradient(135deg, #6b46c1 0%, #8b5cf6 100%);
       transform: translateY(-2px);
-      box-shadow: 0 8px 16px rgba(127, 86, 218, 0.3);
+      box-shadow: 0 8px 16px rgba(14, 165, 233, 0.3);
     }
     
     &:disabled {

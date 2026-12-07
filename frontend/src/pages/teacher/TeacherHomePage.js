@@ -1,257 +1,200 @@
-import { Container, Grid, Paper, Typography, Box } from '@mui/material'
+import { Grid } from '@mui/material';
 import SeeNotice from '../../components/SeeNotice';
 import CountUp from 'react-countup';
 import styled from 'styled-components';
-import Students from "../../assets/img1.png";
-import Lessons from "../../assets/subjects.svg";
-import Tests from "../../assets/assignment.svg";
-import Time from "../../assets/time.svg";
 import { getClassStudents, getSubjectDetails } from '../../redux/sclassRelated/sclassHandle';
 import { useDispatch, useSelector } from 'react-redux';
 import { useEffect } from 'react';
+import GroupRoundedIcon from '@mui/icons-material/GroupRounded';
+import MenuBookRoundedIcon from '@mui/icons-material/MenuBookRounded';
+import QuizRoundedIcon from '@mui/icons-material/QuizRounded';
+import AccessTimeFilledRoundedIcon from '@mui/icons-material/AccessTimeFilledRounded';
+import AutoStoriesRoundedIcon from '@mui/icons-material/AutoStoriesRounded';
 
 const TeacherHomePage = () => {
     const dispatch = useDispatch();
-
     const { currentUser } = useSelector((state) => state.user);
     const { subjectDetails, sclassStudents } = useSelector((state) => state.sclass);
 
-    const classID = currentUser.teachSclass?._id
-    const subjectID = currentUser.teachSubject?._id
+    const classID = currentUser?.teachSclass?._id;
+    const subjectID = currentUser?.teachSubject?._id;
 
     useEffect(() => {
-        dispatch(getSubjectDetails(subjectID, "Subject"));
-        dispatch(getClassStudents(classID));
+        if (subjectID) dispatch(getSubjectDetails(subjectID, 'Subject'));
+        if (classID) dispatch(getClassStudents(classID));
     }, [dispatch, subjectID, classID]);
 
-    const numberOfStudents = sclassStudents && sclassStudents.length;
-    const numberOfSessions = subjectDetails && subjectDetails.sessions
+    const numberOfStudents = Array.isArray(sclassStudents) ? sclassStudents.length : 0;
+    const numberOfSessions = Number(subjectDetails?.sessions) || 0;
+
+    const cards = [
+        {
+            title: 'Class Students',
+            value: numberOfStudents,
+            sub: 'Students in your class',
+            Icon: GroupRoundedIcon,
+            accent: '#0EA5E9',
+            soft: '#E0F2FE',
+        },
+        {
+            title: 'Total Lessons',
+            value: numberOfSessions,
+            sub: 'Planned subject sessions',
+            Icon: MenuBookRoundedIcon,
+            accent: '#10B981',
+            soft: '#D1FAE5',
+        },
+        {
+            title: 'Tests Taken',
+            value: 24,
+            sub: 'Assessments completed',
+            Icon: QuizRoundedIcon,
+            accent: '#F59E0B',
+            soft: '#FEF3C7',
+        },
+        {
+            title: 'Teaching Hours',
+            value: 30,
+            suffix: ' hrs',
+            sub: 'Classroom time logged',
+            Icon: AccessTimeFilledRoundedIcon,
+            accent: '#FF6B6B',
+            soft: '#FFE4E6',
+        },
+    ];
 
     return (
         <PageContainer>
-            <HeaderSection>
-                <WelcomeText>
-                    Welcome back, <span className="highlight">{currentUser?.name}</span>
-                </WelcomeText>
-                <SubtitleText>
-                    Here's what's happening with your class today
-                </SubtitleText>
-            </HeaderSection>
+            <HeroBanner>
+                <HeroIcon>
+                    <AutoStoriesRoundedIcon sx={{ fontSize: 30 }} />
+                </HeroIcon>
+                <div>
+                    <HeroTitle>Welcome back, {currentUser?.name}!</HeroTitle>
+                    <HeroSubtitle>
+                        Teaching <strong>{currentUser?.teachSubject?.subName || 'your subject'}</strong> • Class{' '}
+                        {currentUser?.teachSclass?.sclassName || ''}
+                    </HeroSubtitle>
+                </div>
+            </HeroBanner>
 
-            <Container maxWidth="lg" sx={{ mt: 4, mb: 4 }}>
-                <Grid container spacing={3}>
-                    <Grid item xs={12} sm={6} md={3} lg={3}>
-                        <StatsCard>
-                            <CardIcon>
-                                <img src={Students} alt="Students" />
-                            </CardIcon>
-                            <CardContent>
-                                <CardTitle>Class Students</CardTitle>
-                                <CardData>
-                                    <CountUp start={0} end={numberOfStudents || 0} duration={2.5} />
-                                </CardData>
-                                <CardSubtitle>Total enrolled students</CardSubtitle>
-                            </CardContent>
+            <Grid container spacing={3}>
+                {cards.map(({ title, value, suffix, sub, Icon, accent, soft }) => (
+                    <Grid item xs={12} sm={6} md={3} key={title}>
+                        <StatsCard accent={accent}>
+                            <IconWrap soft={soft}>
+                                <Icon sx={{ fontSize: 28, color: accent }} />
+                            </IconWrap>
+                            <CardTitle>{title}</CardTitle>
+                            <CardData color={accent}>
+                                <CountUp start={0} end={value} duration={1.8} suffix={suffix || ''} />
+                            </CardData>
+                            <CardSub>{sub}</CardSub>
                         </StatsCard>
                     </Grid>
-                    
-                    <Grid item xs={12} sm={6} md={3} lg={3}>
-                        <StatsCard>
-                            <CardIcon>
-                                <img src={Lessons} alt="Lessons" />
-                            </CardIcon>
-                            <CardContent>
-                                <CardTitle>Total Lessons</CardTitle>
-                                <CardData>
-                                    <CountUp start={0} end={numberOfSessions || 0} duration={5} />
-                                </CardData>
-                                <CardSubtitle>Curriculum sessions</CardSubtitle>
-                            </CardContent>
-                        </StatsCard>
-                    </Grid>
-                    
-                    <Grid item xs={12} sm={6} md={3} lg={3}>
-                        <StatsCard>
-                            <CardIcon>
-                                <img src={Tests} alt="Tests" />
-                            </CardIcon>
-                            <CardContent>
-                                <CardTitle>Tests Taken</CardTitle>
-                                <CardData>
-                                    <CountUp start={0} end={24} duration={4} />
-                                </CardData>
-                                <CardSubtitle>Assessments completed</CardSubtitle>
-                            </CardContent>
-                        </StatsCard>
-                    </Grid>
-                    
-                    <Grid item xs={12} sm={6} md={3} lg={3}>
-                        <StatsCard>
-                            <CardIcon>
-                                <img src={Time} alt="Time" />
-                            </CardIcon>
-                            <CardContent>
-                                <CardTitle>Total Hours</CardTitle>
-                                <CardData>
-                                    <CountUp start={0} end={30} duration={4} suffix="hrs"/>
-                                </CardData>
-                                <CardSubtitle>Teaching time</CardSubtitle>
-                            </CardContent>
-                        </StatsCard>
-                    </Grid>
-                    
-                    <Grid item xs={12}>
-                        <NoticeSection>
-                            <SectionHeader>
-                                <Typography variant="h5" component="h2" sx={{ 
-                                    fontWeight: 600, 
-                                    color: '#1a1a1a',
-                                    mb: 1
-                                }}>
-                                    Recent Notices
-                                </Typography>
-                                <Typography variant="body2" sx={{ color: '#666' }}>
-                                    Stay updated with the latest announcements
-                                </Typography>
-                            </SectionHeader>
-                            <NoticeCard>
-                                <SeeNotice />
-                            </NoticeCard>
-                        </NoticeSection>
-                    </Grid>
-                </Grid>
-            </Container>
+                ))}
+            </Grid>
+
+            <SeeNotice />
         </PageContainer>
-    )
-}
+    );
+};
+
+export default TeacherHomePage;
 
 const PageContainer = styled.div`
-  min-height: 100vh;
-  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
-  padding: 24px 0;
+  padding: 28px 24px 40px;
+  max-width: 1280px;
+  margin: 0 auto;
 `;
 
-const HeaderSection = styled.div`
-  text-align: center;
-  margin-bottom: 32px;
-  padding: 0 24px;
-`;
-
-const WelcomeText = styled.h1`
-  font-size: 2.5rem;
-  font-weight: 700;
-  color: #1a1a1a;
-  margin-bottom: 8px;
-  
-  .highlight {
-    background: linear-gradient(135deg, #7f56da 0%, #9c6ade 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-  }
-  
-  @media (max-width: 768px) {
-    font-size: 2rem;
-  }
-`;
-
-const SubtitleText = styled.p`
-  font-size: 1.1rem;
-  color: #666;
-  margin: 0;
-  font-weight: 500;
-`;
-
-const StatsCard = styled(Paper)`
-  && {
-    padding: 24px;
-    height: 200px;
-    display: flex;
+const HeroBanner = styled.div`
+  background: linear-gradient(135deg, #D1FAE5 0%, #E0F2FE 100%);
+  border: 2px solid #A7F3D0;
+  border-radius: 26px;
+  padding: 24px 28px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 28px;
+  @media (max-width: 600px) {
     flex-direction: column;
-    justify-content: space-between;
-    align-items: center;
     text-align: center;
-    border-radius: 16px;
-    background: white;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-    transition: all 0.3s ease;
-    border: 1px solid rgba(127, 86, 218, 0.1);
-    
-    &:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 8px 30px rgba(127, 86, 218, 0.15);
-      border-color: rgba(127, 86, 218, 0.2);
-    }
   }
 `;
 
-const CardIcon = styled.div`
+const HeroIcon = styled.div`
   width: 60px;
   height: 60px;
+  border-radius: 20px;
+  background: #10B981;
+  color: #FFFFFF;
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 12px;
-  background: linear-gradient(135deg, #7f56da 0%, #9c6ade 100%);
-  margin-bottom: 16px;
-  
-  img {
-    width: 32px;
-    height: 32px;
-    filter: brightness(0) invert(1);
+  flex-shrink: 0;
+  box-shadow: 0 6px 0 #059669;
+`;
+
+const HeroTitle = styled.h1`
+  font-size: 1.8rem;
+  color: #0F172A;
+  margin: 0 0 4px 0;
+`;
+
+const HeroSubtitle = styled.p`
+  font-size: 0.98rem;
+  color: #475569;
+  font-weight: 600;
+  margin: 0;
+`;
+
+const StatsCard = styled.div`
+  background: #FFFFFF;
+  border: 2px solid #E2E8F0;
+  border-radius: 24px;
+  padding: 22px 18px;
+  text-align: center;
+  box-shadow: 0 6px 0 #E2E8F0, 0 12px 24px rgba(15, 23, 42, 0.04);
+  transition: all 0.2s ease;
+  height: 100%;
+  &:hover {
+    transform: translateY(-4px);
+    border-color: ${({ accent }) => accent};
   }
 `;
 
-const CardContent = styled.div`
-  flex: 1;
+const IconWrap = styled.div`
+  width: 54px;
+  height: 54px;
+  border-radius: 18px;
+  background: ${({ soft }) => soft};
   display: flex;
-  flex-direction: column;
+  align-items: center;
   justify-content: center;
-  width: 100%;
+  margin: 0 auto 12px;
 `;
 
 const CardTitle = styled.h3`
-  font-size: 1rem;
-  font-weight: 600;
-  color: #1a1a1a;
-  margin: 0 0 8px 0;
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: #64748B;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  margin: 0 0 6px 0;
 `;
 
 const CardData = styled.div`
-  font-size: 2rem;
+  font-family: 'Fredoka', 'Nunito', sans-serif;
+  font-size: 2.1rem;
   font-weight: 700;
-  color: #7f56da;
+  color: ${({ color }) => color};
   margin-bottom: 4px;
-  
-  @media (max-width: 768px) {
-    font-size: 1.5rem;
-  }
 `;
 
-const CardSubtitle = styled.p`
-  font-size: 0.875rem;
-  color: #666;
+const CardSub = styled.p`
+  font-size: 0.86rem;
+  color: #64748B;
+  font-weight: 600;
   margin: 0;
-  font-weight: 500;
 `;
-
-const NoticeSection = styled.div`
-  margin-top: 32px;
-`;
-
-const SectionHeader = styled.div`
-  margin-bottom: 24px;
-  text-align: center;
-`;
-
-const NoticeCard = styled(Paper)`
-  && {
-    padding: 24px;
-    border-radius: 16px;
-    background: white;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-    border: 1px solid rgba(127, 86, 218, 0.1);
-  }
-`;
-
-export default TeacherHomePage

@@ -231,7 +231,7 @@ export default ViewStdAttendance
 
 const Container = styled.div`
   min-height: 100vh;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(180deg, #FFFDF6 0%, #E0F2FE 100%);
   padding: 24px;
 `;
 
@@ -274,7 +274,7 @@ const TableHeaderIcon = styled.div`
   width: 48px;
   height: 48px;
   border-radius: 12px;
-  background: linear-gradient(135deg, #7f56da 0%, #9c6ade 100%);
+  background: linear-gradient(135deg, #0EA5E9 0%, #38BDF8 100%);
   color: white;
   
   .MuiSvgIcon-root {
@@ -319,7 +319,7 @@ const AttendancePercentage = styled.span`
 
 const DetailsButton = styled(Button)`
   && {
-    background: linear-gradient(135deg, #7f56da 0%, #9c6ade 100%);
+    background: linear-gradient(135deg, #0EA5E9 0%, #38BDF8 100%);
     color: white;
     border-radius: 8px;
     text-transform: none;
@@ -386,7 +386,7 @@ const OverallAttendanceIcon = styled.div`
   width: 48px;
   height: 48px;
   border-radius: 12px;
-  background: linear-gradient(135deg, #7f56da 0%, #9c6ade 100%);
+  background: linear-gradient(135deg, #0EA5E9 0%, #38BDF8 100%);
   color: white;
   
   .MuiSvgIcon-root {
@@ -436,7 +436,7 @@ const ChartHeaderIcon = styled.div`
   width: 48px;
   height: 48px;
   border-radius: 12px;
-  background: linear-gradient(135deg, #7f56da 0%, #9c6ade 100%);
+  background: linear-gradient(135deg, #0EA5E9 0%, #38BDF8 100%);
   color: white;
   
   .MuiSvgIcon-root {
@@ -502,7 +502,7 @@ const EmptyStateIcon = styled.div`
   width: 80px;
   height: 80px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #7f56da 0%, #9c6ade 100%);
+  background: linear-gradient(135deg, #0EA5E9 0%, #38BDF8 100%);
   color: white;
   margin-bottom: 24px;
   

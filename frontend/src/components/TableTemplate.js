@@ -95,29 +95,28 @@ const TableTemplate = ({ buttonHaver: ButtonHaver, columns, rows, title = "Data 
 export default TableTemplate
 
 const TableWrapper = styled.div`
-  background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
-  border-radius: 16px;
+  background: #FFFFFF;
+  border-radius: 22px;
   overflow: hidden;
-  box-shadow: 0 4px 20px rgba(127, 86, 218, 0.1);
-  border: 1px solid rgba(127, 86, 218, 0.05);
+  box-shadow: 0 6px 0 #E2E8F0, 0 12px 24px rgba(15, 23, 42, 0.05);
+  border: 2px solid #E2E8F0;
 `;
 
 const TableHeader = styled.div`
-  padding: 24px 24px 16px 24px;
-  border-bottom: 1px solid rgba(127, 86, 218, 0.1);
+  padding: 20px 24px 14px 24px;
+  border-bottom: 2px solid #F1F5F9;
 `;
 
 const TableTitle = styled.h2`
-  font-size: 24px;
+  font-size: 1.35rem;
   font-weight: 700;
-  color: #550080;
+  color: #0F172A;
   margin: 0 0 4px 0;
-  letter-spacing: -0.5px;
 `;
 
 const TableSubtitle = styled.p`
   font-size: 14px;
-  color: #6c757d;
+  color: #64748B;
   margin: 0;
   font-weight: 400;
 `;
@@ -132,16 +131,16 @@ const StyledTableContainer = styled(TableContainer)`
     }
     
     &::-webkit-scrollbar-track {
-      background: rgba(127, 86, 218, 0.05);
+      background: rgba(14, 165, 233, 0.05);
       border-radius: 4px;
     }
     
     &::-webkit-scrollbar-thumb {
-      background: rgba(127, 86, 218, 0.3);
+      background: rgba(14, 165, 233, 0.3);
       border-radius: 4px;
       
       &:hover {
-        background: rgba(127, 86, 218, 0.5);
+        background: rgba(14, 165, 233, 0.5);
       }
     }
   }
@@ -150,7 +149,7 @@ const StyledTableContainer = styled(TableContainer)`
 const StyledTablePagination = styled(TablePagination)`
   && {
     background: rgba(255, 255, 255, 0.8);
-    border-top: 1px solid rgba(127, 86, 218, 0.1);
+    border-top: 1px solid rgba(14, 165, 233, 0.1);
     padding: 16px 24px;
     
     .MuiTablePagination-selectLabel,
@@ -160,15 +159,15 @@ const StyledTablePagination = styled(TablePagination)`
     }
     
     .MuiTablePagination-select {
-      color: #550080;
+      color: #0F172A;
       font-weight: 600;
     }
     
     .MuiIconButton-root {
-      color: #7f56da;
+      color: #0EA5E9;
       
       &:hover {
-        background-color: rgba(127, 86, 218, 0.1);
+        background-color: rgba(14, 165, 233, 0.1);
       }
       
       &.Mui-disabled {
@@ -196,7 +195,7 @@ const EmptyIcon = styled.div`
 const EmptyText = styled.h3`
   font-size: 18px;
   font-weight: 600;
-  color: #550080;
+  color: #0F172A;
   margin: 0 0 8px 0;
 `;
 

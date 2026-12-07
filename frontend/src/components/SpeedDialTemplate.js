@@ -1,16 +1,14 @@
-import React from 'react'
+import React from 'react';
 import { SpeedDial, SpeedDialAction, styled } from '@mui/material';
 import TuneIcon from '@mui/icons-material/Tune';
 
 const SpeedDialTemplate = ({ actions }) => {
     return (
         <CustomSpeedDial
-            ariaLabel="SpeedDial playground example"
+            ariaLabel="Quick Actions"
             icon={<TuneIcon />}
             direction="left"
-            FabProps={{
-                size: 'medium',
-            }}
+            FabProps={{ size: 'medium' }}
         >
             {actions.map((action) => (
                 <SpeedDialAction
@@ -20,50 +18,45 @@ const SpeedDialTemplate = ({ actions }) => {
                     onClick={action.action}
                     sx={{
                         '& .MuiSpeedDialAction-fab': {
-                            backgroundColor: '#7f56da',
+                            backgroundColor: '#0EA5E9',
                             color: 'white',
                             '&:hover': {
-                                backgroundColor: '#6d35a7',
-                                transform: 'scale(1.1)',
+                                backgroundColor: '#0284C7',
+                                transform: 'scale(1.08)',
                             },
                         },
                     }}
                 />
             ))}
         </CustomSpeedDial>
-    )
-}
+    );
+};
 
-export default SpeedDialTemplate
+export default SpeedDialTemplate;
 
 const CustomSpeedDial = styled(SpeedDial)`
   .MuiSpeedDial-fab {
-    background: linear-gradient(135deg, #7f56da 0%, #6d35a7 100%);
+    background: #0EA5E9;
     color: white;
-    box-shadow: 0 4px 16px rgba(127, 86, 218, 0.3);
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    
+    box-shadow: 0 6px 0 #0284C7, 0 12px 20px rgba(14, 165, 233, 0.28);
+    transition: all 0.2s ease;
+
     &:hover {
-      background: linear-gradient(135deg, #6d35a7 0%, #550080 100%);
-      box-shadow: 0 6px 20px rgba(127, 86, 218, 0.4);
+      background: #0284C7;
       transform: scale(1.05);
     }
-    
-    &:active {
-      transform: scale(0.95);
-    }
   }
-  
+
   .MuiSpeedDial-actions {
     padding: 8px;
   }
-  
+
   .MuiSpeedDialAction-staticTooltip {
-    background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
-    color: #550080;
-    font-weight: 600;
-    border-radius: 8px;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
-    border: 1px solid rgba(127, 86, 218, 0.1);
+    background: #FFFFFF;
+    color: #1E293B;
+    font-weight: 800;
+    border-radius: 10px;
+    border: 2px solid #E2E8F0;
+    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.1);
   }
 `;

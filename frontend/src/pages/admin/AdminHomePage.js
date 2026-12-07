@@ -1,9 +1,5 @@
-import { Container, Grid, Paper, Typography, Box } from '@mui/material'
+import { Grid, Typography } from '@mui/material';
 import SeeNotice from '../../components/SeeNotice';
-import Students from "../../assets/img1.png";
-import Classes from "../../assets/img2.png";
-import Teachers from "../../assets/img3.png";
-import Fees from "../../assets/img4.png";
 import styled from 'styled-components';
 import CountUp from 'react-countup';
 import { useDispatch, useSelector } from 'react-redux';
@@ -11,249 +7,200 @@ import { useEffect } from 'react';
 import { getAllSclasses } from '../../redux/sclassRelated/sclassHandle';
 import { getAllStudents } from '../../redux/studentRelated/studentHandle';
 import { getAllTeachers } from '../../redux/teacherRelated/teacherHandle';
-import DashboardIcon from '@mui/icons-material/Dashboard';
-import SchoolIcon from '@mui/icons-material/School';
-import GroupIcon from '@mui/icons-material/Group';
-import PersonIcon from '@mui/icons-material/Person';
-import MonetizationOnIcon from '@mui/icons-material/MonetizationOn';
+import DashboardRoundedIcon from '@mui/icons-material/DashboardRounded';
+import SchoolRoundedIcon from '@mui/icons-material/SchoolRounded';
+import GroupRoundedIcon from '@mui/icons-material/GroupRounded';
+import PersonRoundedIcon from '@mui/icons-material/PersonRounded';
+import MonetizationOnRoundedIcon from '@mui/icons-material/MonetizationOnRounded';
 
 const AdminHomePage = () => {
     const dispatch = useDispatch();
     const { studentsList } = useSelector((state) => state.student);
     const { sclassesList } = useSelector((state) => state.sclass);
     const { teachersList } = useSelector((state) => state.teacher);
+    const { currentUser } = useSelector((state) => state.user);
 
-    const { currentUser } = useSelector(state => state.user)
-
-    const adminID = currentUser._id
+    const adminID = currentUser._id;
 
     useEffect(() => {
         dispatch(getAllStudents(adminID));
-        dispatch(getAllSclasses(adminID, "Sclass"));
+        dispatch(getAllSclasses(adminID, 'Sclass'));
         dispatch(getAllTeachers(adminID));
     }, [adminID, dispatch]);
 
-    const numberOfStudents = studentsList && studentsList.length;
-    const numberOfClasses = sclassesList && sclassesList.length;
-    const numberOfTeachers = teachersList && teachersList.length;
+    const numberOfStudents = Array.isArray(studentsList) ? studentsList.length : 0;
+    const numberOfClasses = Array.isArray(sclassesList) ? sclassesList.length : 0;
+    const numberOfTeachers = Array.isArray(teachersList) ? teachersList.length : 0;
+
+    const cards = [
+        {
+            title: 'Total Students',
+            value: numberOfStudents,
+            subtitle: 'Happy learners enrolled',
+            Icon: GroupRoundedIcon,
+            accent: '#FF6B6B',
+            soft: '#FFE4E6',
+        },
+        {
+            title: 'Total Classes',
+            value: numberOfClasses,
+            subtitle: 'Active classrooms',
+            Icon: SchoolRoundedIcon,
+            accent: '#0EA5E9',
+            soft: '#E0F2FE',
+        },
+        {
+            title: 'Total Teachers',
+            value: numberOfTeachers,
+            subtitle: 'Dedicated educators',
+            Icon: PersonRoundedIcon,
+            accent: '#10B981',
+            soft: '#D1FAE5',
+        },
+        {
+            title: 'Fees Collection',
+            value: 23000,
+            prefix: '$',
+            subtitle: 'This month summary',
+            Icon: MonetizationOnRoundedIcon,
+            accent: '#F59E0B',
+            soft: '#FEF3C7',
+        },
+    ];
 
     return (
         <PageContainer>
-            <HeaderSection>
-                <HeaderContent>
-                    <HeaderIcon>
-                        <DashboardIcon />
-                    </HeaderIcon>
-                    <HeaderText>
-                        <HeaderTitle>Admin Dashboard</HeaderTitle>
-                        <HeaderSubtitle>Welcome back, {currentUser.name}! Here's your school overview.</HeaderSubtitle>
-                    </HeaderText>
-                </HeaderContent>
-            </HeaderSection>
+            <HeroBanner>
+                <HeaderIcon>
+                    <DashboardRoundedIcon sx={{ fontSize: 30 }} />
+                </HeaderIcon>
+                <div>
+                    <HeaderTitle>Welcome back, {currentUser.name}!</HeaderTitle>
+                    <HeaderSubtitle>
+                        Managing <strong>{currentUser.schoolName}</strong> — here is today&apos;s campus overview.
+                    </HeaderSubtitle>
+                </div>
+            </HeroBanner>
 
-            <StatsGrid container spacing={3}>
-                <Grid item xs={12} sm={6} md={3}>
-                    <StatsCard>
-                        <CardIcon>
-                            <GroupIcon />
-                        </CardIcon>
-                        <CardContent>
-                            <CardTitle>Total Students</CardTitle>
-                            <CardData>
-                                <CountUp start={0} end={numberOfStudents || 0} duration={2.5} />
+            <Grid container spacing={3}>
+                {cards.map(({ title, value, prefix, subtitle, Icon, accent, soft }) => (
+                    <Grid item xs={12} sm={6} md={3} key={title}>
+                        <StatsCard accent={accent}>
+                            <CardIcon accent={accent} soft={soft}>
+                                <Icon sx={{ fontSize: 28, color: accent }} />
+                            </CardIcon>
+                            <CardTitle>{title}</CardTitle>
+                            <CardData color={accent}>
+                                <CountUp start={0} end={value} duration={1.8} prefix={prefix || ''} />
                             </CardData>
-                            <CardSubtitle>Registered students</CardSubtitle>
-                        </CardContent>
-                    </StatsCard>
-                </Grid>
-                
-                <Grid item xs={12} sm={6} md={3}>
-                    <StatsCard>
-                        <CardIcon>
-                            <SchoolIcon />
-                        </CardIcon>
-                        <CardContent>
-                            <CardTitle>Total Classes</CardTitle>
-                            <CardData>
-                                <CountUp start={0} end={numberOfClasses || 0} duration={2.5} />
-                            </CardData>
-                            <CardSubtitle>Active classes</CardSubtitle>
-                        </CardContent>
-                    </StatsCard>
-                </Grid>
-                
-                <Grid item xs={12} sm={6} md={3}>
-                    <StatsCard>
-                        <CardIcon>
-                            <PersonIcon />
-                        </CardIcon>
-                        <CardContent>
-                            <CardTitle>Total Teachers</CardTitle>
-                            <CardData>
-                                <CountUp start={0} end={numberOfTeachers || 0} duration={2.5} />
-                            </CardData>
-                            <CardSubtitle>Teaching staff</CardSubtitle>
-                        </CardContent>
-                    </StatsCard>
-                </Grid>
-                
-                <Grid item xs={12} sm={6} md={3}>
-                    <StatsCard>
-                        <CardIcon>
-                            <MonetizationOnIcon />
-                        </CardIcon>
-                        <CardContent>
-                            <CardTitle>Fees Collection</CardTitle>
-                            <CardData>
-                                <CountUp start={0} end={23000} duration={2.5} prefix="$" />
-                            </CardData>
-                            <CardSubtitle>This month</CardSubtitle>
-                        </CardContent>
-                    </StatsCard>
-                </Grid>
-            </StatsGrid>
+                            <CardSubtitle>{subtitle}</CardSubtitle>
+                        </StatsCard>
+                    </Grid>
+                ))}
+            </Grid>
 
-            <NoticesSection>
-                <NoticesCard>
-                    <SeeNotice />
-                </NoticesCard>
-            </NoticesSection>
+            <SeeNotice />
         </PageContainer>
     );
 };
 
-export default AdminHomePage
+export default AdminHomePage;
 
 const PageContainer = styled.div`
-  padding: 24px;
-  min-height: 100vh;
-  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+  padding: 22px 24px 36px;
+  max-width: 1280px;
+  margin: 0 auto;
 `;
 
-const HeaderSection = styled.div`
-  margin-bottom: 32px;
-`;
-
-const HeaderContent = styled.div`
+const HeroBanner = styled.div`
+  background: linear-gradient(135deg, #EEF2FF 0%, #E0F2FE 100%);
+  border: 2px solid #C7D2FE;
+  border-radius: 24px;
+  padding: 20px 24px;
   display: flex;
   align-items: center;
   gap: 16px;
+  margin-bottom: 22px;
+  @media (max-width: 600px) {
+    flex-direction: column;
+    text-align: center;
+  }
 `;
 
 const HeaderIcon = styled.div`
+  width: 60px;
+  height: 60px;
+  border-radius: 20px;
+  background: #4F46E5;
+  color: #FFFFFF;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 60px;
-  height: 60px;
-  border-radius: 16px;
-  background: linear-gradient(135deg, #7f56da 0%, #9c6ade 100%);
-  color: white;
-  
-  .MuiSvgIcon-root {
-    font-size: 28px;
-  }
+  flex-shrink: 0;
+  box-shadow: 0 6px 0 #3730A3;
 `;
 
-const HeaderText = styled.div``;
-
-const HeaderTitle = styled(Typography)`
-  && {
-    font-size: 32px;
-    font-weight: 700;
-    color: #1e293b;
-    margin-bottom: 8px;
-  }
+const HeaderTitle = styled.h1`
+  font-size: 1.85rem;
+  color: #0F172A;
+  margin: 0 0 4px 0;
 `;
 
-const HeaderSubtitle = styled(Typography)`
-  && {
-    font-size: 16px;
-    color: #64748b;
-  }
+const HeaderSubtitle = styled.p`
+  font-size: 1rem;
+  color: #475569;
+  font-weight: 600;
+  margin: 0;
 `;
 
-const StatsGrid = styled(Grid)`
-  && {
-    margin-bottom: 32px;
-  }
-`;
-
-const StatsCard = styled(Paper)`
-  && {
-    background: white;
-    border-radius: 16px;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
-    overflow: hidden;
-    
-    &:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
-    }
+const StatsCard = styled.div`
+  background: #FFFFFF;
+  border: 2px solid #E2E8F0;
+  border-radius: 22px;
+  padding: 20px 18px;
+  text-align: center;
+  box-shadow: 0 6px 0 #E2E8F0, 0 12px 24px rgba(15, 23, 42, 0.04);
+  transition: all 0.2s ease;
+  height: 100%;
+  &:hover {
+    transform: translateY(-4px);
+    border-color: ${({ accent }) => accent};
   }
 `;
 
 const CardIcon = styled.div`
-  && {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 60px;
-    height: 60px;
-    border-radius: 12px;
-    background: linear-gradient(135deg, #7f56da 0%, #9c6ade 100%);
-    color: white;
-    margin-bottom: 16px;
-    
-    .MuiSvgIcon-root {
-      font-size: 28px;
-    }
-  }
-`;
-
-const CardContent = styled.div`
-  padding: 24px;
-  text-align: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 18px;
+  background: ${({ soft }) => soft};
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 14px;
 `;
 
 const CardTitle = styled(Typography)`
   && {
-    font-size: 16px;
-    font-weight: 600;
-    color: #64748b;
-    margin-bottom: 8px;
+    font-size: 0.85rem;
+    font-weight: 800;
+    color: #64748B;
     text-transform: uppercase;
-    letter-spacing: 0.5px;
+    letter-spacing: 0.6px;
+    margin-bottom: 6px;
   }
 `;
 
 const CardData = styled.div`
-  && {
-    font-size: 32px;
-    font-weight: 700;
-    color: #7f56da;
-    margin-bottom: 8px;
-  }
+  font-family: 'Fredoka', 'Nunito', sans-serif;
+  font-size: 2.2rem;
+  font-weight: 700;
+  color: ${({ color }) => color};
+  margin-bottom: 4px;
 `;
 
-const CardSubtitle = styled(Typography)`
-  && {
-    font-size: 14px;
-    color: #94a3b8;
-    font-weight: 500;
-  }
-`;
-
-const NoticesSection = styled.div`
-  margin-top: 32px;
-`;
-
-const NoticesCard = styled(Paper)`
-  && {
-    background: white;
-    border-radius: 16px;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
-    overflow: hidden;
-  }
+const CardSubtitle = styled.p`
+  font-size: 0.88rem;
+  color: #64748B;
+  font-weight: 600;
+  margin: 0;
 `;

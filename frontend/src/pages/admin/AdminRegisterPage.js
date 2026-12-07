@@ -2,33 +2,39 @@ import * as React from 'react';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
-import { Grid, Paper, Checkbox, FormControlLabel, TextField, IconButton, InputAdornment, CircularProgress, Box } from '@mui/material';
-import { createTheme, ThemeProvider } from '@mui/material/styles';
-import { Visibility, VisibilityOff } from '@mui/icons-material';
-import { LightPurpleButton } from '../../components/buttonStyles';
+import {
+    TextField,
+    IconButton,
+    InputAdornment,
+    CircularProgress,
+    Box,
+} from '@mui/material';
+import {
+    Visibility,
+    VisibilityOff,
+    SchoolRounded,
+    ArrowBackRounded,
+} from '@mui/icons-material';
 import { registerUser } from '../../redux/userRelated/userHandle';
 import styled, { keyframes } from 'styled-components';
 import Popup from '../../components/Popup';
 
-const defaultTheme = createTheme();
-
 const AdminRegisterPage = () => {
+    const dispatch = useDispatch();
+    const navigate = useNavigate();
 
-    const dispatch = useDispatch()
-    const navigate = useNavigate()
+    const { status, currentUser, response, error, currentRole } = useSelector((state) => state.user);
 
-    const { status, currentUser, response, error, currentRole } = useSelector(state => state.user);;
-
-    const [toggle, setToggle] = useState(false)
-    const [loader, setLoader] = useState(false)
+    const [toggle, setToggle] = useState(false);
+    const [loader, setLoader] = useState(false);
     const [showPopup, setShowPopup] = useState(false);
-    const [message, setMessage] = useState("");
+    const [message, setMessage] = useState('');
 
     const [emailError, setEmailError] = useState(false);
     const [passwordError, setPasswordError] = useState(false);
     const [adminNameError, setAdminNameError] = useState(false);
     const [schoolNameError, setSchoolNameError] = useState(false);
-    const role = "Admin"
+    const role = 'Admin';
 
     const handleSubmit = (event) => {
         event.preventDefault();
@@ -46,9 +52,9 @@ const AdminRegisterPage = () => {
             return;
         }
 
-        const fields = { name, email, password, role, schoolName }
-        setLoader(true)
-        dispatch(registerUser(fields, role))
+        const fields = { name, email, password, role, schoolName };
+        setLoader(true);
+        dispatch(registerUser(fields, role));
     };
 
     const handleInputChange = (event) => {
@@ -62,298 +68,261 @@ const AdminRegisterPage = () => {
     useEffect(() => {
         if (status === 'success' || (currentUser !== null && currentRole === 'Admin')) {
             navigate('/Admin/dashboard');
-        }
-        else if (status === 'failed') {
-            setMessage(response)
-            setShowPopup(true)
-            setLoader(false)
-        }
-        else if (status === 'error') {
-            console.log(error)
+        } else if (status === 'failed') {
+            setMessage(response);
+            setShowPopup(true);
+            setLoader(false);
+        } else if (status === 'error') {
+            setMessage('Network Error');
+            setShowPopup(true);
+            setLoader(false);
         }
     }, [status, currentUser, currentRole, navigate, error, response]);
 
     return (
-        <ThemeProvider theme={defaultTheme}>
-            <FullScreenWrapper>
-                <BackHomeWrapper>
-                    <BackHomeLink to="/">
-                        ← Back to Home
-                    </BackHomeLink>
-                </BackHomeWrapper>
-                <CenteredCard elevation={6} square>
-                    <AnimatedCardBox>
-                        <AnimatedLogoHero>
-                            <img src="/favicon.ico" alt="Logo" style={{ width: 60, marginBottom: 10, boxShadow: '0 2px 8px rgba(85,0,128,0.13)', borderRadius: 12 }} />
-                        </AnimatedLogoHero>
-                        <CardTitle>Admin Registration</CardTitle>
-                        <CardSubtitle>Create your own school and start managing your educational institution.</CardSubtitle>
-                        <MotivationalQuote>"The future of education is in your hands. Build something extraordinary."</MotivationalQuote>
-                        <Box component="form" noValidate onSubmit={handleSubmit} sx={{ mt: 2, width: '100%' }}>
-                            <TextField
-                                margin="normal"
-                                required
-                                fullWidth
-                                id="adminName"
-                                label="Enter your name"
-                                name="adminName"
-                                autoComplete="name"
-                                autoFocus
-                                error={adminNameError}
-                                helperText={adminNameError && 'Name is required'}
-                                onChange={handleInputChange}
-                            />
-                            <TextField
-                                margin="normal"
-                                required
-                                fullWidth
-                                id="schoolName"
-                                label="Create your school name"
-                                name="schoolName"
-                                autoComplete="off"
-                                error={schoolNameError}
-                                helperText={schoolNameError && 'School name is required'}
-                                onChange={handleInputChange}
-                            />
-                            <TextField
-                                margin="normal"
-                                required
-                                fullWidth
-                                id="email"
-                                label="Enter your email"
-                                name="email"
-                                autoComplete="email"
-                                error={emailError}
-                                helperText={emailError && 'Email is required'}
-                                onChange={handleInputChange}
-                            />
-                            <TextField
-                                margin="normal"
-                                required
-                                fullWidth
-                                name="password"
-                                label="Password"
-                                type={toggle ? 'text' : 'password'}
-                                id="password"
-                                autoComplete="current-password"
-                                error={passwordError}
-                                helperText={passwordError && 'Password is required'}
-                                onChange={handleInputChange}
-                                InputProps={{
-                                    endAdornment: (
-                                        <InputAdornment position="end">
-                                            <AnimatedIconButton onClick={() => setToggle(!toggle)}>
-                                                {toggle ? (
-                                                    <Visibility />
-                                                ) : (
-                                                    <VisibilityOff />
-                                                )}
-                                            </AnimatedIconButton>
-                                        </InputAdornment>
-                                    ),
-                                }}
-                            />
-                            <Grid container sx={{ display: "flex", justifyContent: "space-between" }}>
-                                <FormControlLabel
-                                    control={<Checkbox value="remember" color="primary" />}
-                                    label="I agree to the terms and conditions"
-                                />
-                            </Grid>
-                            <StyledRegisterButton
-                                type="submit"
-                                fullWidth
-                                variant="contained"
-                                sx={{ mt: 3, mb: 3 }}
-                            >
-                                {loader ? <CircularProgress size={24} color="inherit"/> : "Create School"}
-                            </StyledRegisterButton>
-                            <Grid container justifyContent="center" alignItems="center">
-                                <Grid item>
-                                    <span style={{ color: '#888', fontSize: '1rem' }}>Already have an account?</span>
-                                </Grid>
-                                <Grid item sx={{ ml: 1 }}>
-                                    <StyledLink to="/Adminlogin">
-                                        Log in
-                                    </StyledLink>
-                                </Grid>
-                            </Grid>
-                        </Box>
-                    </AnimatedCardBox>
-                </CenteredCard>
-                <Popup message={message} setShowPopup={setShowPopup} showPopup={showPopup} />
-            </FullScreenWrapper>
-        </ThemeProvider>
+        <FullScreenWrapper>
+            <FloatingBubble style={{ top: -60, right: -60, background: '#FEF3C7', width: 250, height: 250 }} />
+            <FloatingBubble style={{ bottom: -60, left: -60, background: '#D1FAE5', width: 260, height: 260 }} />
+
+            <TopNav>
+                <BackHomeLink to="/">
+                    <ArrowBackRounded sx={{ fontSize: 18 }} /> Back to Home
+                </BackHomeLink>
+            </TopNav>
+
+            <RegisterCard>
+                <SchoolBadge>
+                    <SchoolRounded sx={{ fontSize: 32, color: '#fff' }} />
+                </SchoolBadge>
+
+                <CardTitle>Create Your School</CardTitle>
+                <CardSubtitle>Set up your BrightSprout Academy admin account in seconds.</CardSubtitle>
+
+                <Box component="form" noValidate onSubmit={handleSubmit} sx={{ width: '100%' }}>
+                    <TextField
+                        margin="normal"
+                        required
+                        fullWidth
+                        id="adminName"
+                        label="Admin Full Name"
+                        name="adminName"
+                        autoComplete="name"
+                        autoFocus
+                        error={adminNameError}
+                        helperText={adminNameError && 'Name is required'}
+                        onChange={handleInputChange}
+                    />
+                    <TextField
+                        margin="normal"
+                        required
+                        fullWidth
+                        id="schoolName"
+                        label="School Name"
+                        name="schoolName"
+                        autoComplete="organization"
+                        error={schoolNameError}
+                        helperText={schoolNameError && 'School name is required'}
+                        onChange={handleInputChange}
+                    />
+                    <TextField
+                        margin="normal"
+                        required
+                        fullWidth
+                        id="email"
+                        label="Email Address"
+                        name="email"
+                        autoComplete="email"
+                        error={emailError}
+                        helperText={emailError && 'Email is required'}
+                        onChange={handleInputChange}
+                    />
+                    <TextField
+                        margin="normal"
+                        required
+                        fullWidth
+                        name="password"
+                        label="Password"
+                        type={toggle ? 'text' : 'password'}
+                        id="password"
+                        autoComplete="new-password"
+                        error={passwordError}
+                        helperText={passwordError && 'Password is required'}
+                        onChange={handleInputChange}
+                        InputProps={{
+                            endAdornment: (
+                                <InputAdornment position="end">
+                                    <IconButton onClick={() => setToggle(!toggle)} edge="end">
+                                        {toggle ? <Visibility /> : <VisibilityOff />}
+                                    </IconButton>
+                                </InputAdornment>
+                            ),
+                        }}
+                    />
+
+                    <SubmitButton type="submit" disabled={loader}>
+                        {loader ? <CircularProgress size={22} sx={{ color: '#fff' }} /> : 'Register School'}
+                    </SubmitButton>
+
+                    <FooterPrompt>
+                        Already have an account?{' '}
+                        <LoginLink to="/login">Sign In Here</LoginLink>
+                    </FooterPrompt>
+                </Box>
+            </RegisterCard>
+
+            <Popup message={message} setShowPopup={setShowPopup} showPopup={showPopup} />
+        </FullScreenWrapper>
     );
-}
+};
 
-export default AdminRegisterPage
+export default AdminRegisterPage;
 
-const fadeInUp = keyframes`
-  from {
-    opacity: 0;
-    transform: translateY(40px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-`;
-
-const bounceIn = keyframes`
-  0% {
-    opacity: 0;
-    transform: scale(0.8);
-  }
-  60% {
-    opacity: 1;
-    transform: scale(1.08);
-  }
-  80% {
-    transform: scale(0.95);
-  }
-  100% {
-    transform: scale(1);
-  }
-`;
-
-const iconFade = keyframes`
-  from {
-    opacity: 0.5;
-    transform: scale(0.9);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
-`;
-
-const BackHomeWrapper = styled.div`
-  width: 100vw;
-  display: flex;
-  justify-content: flex-start;
-  align-items: center;
-  margin-top: 24px;
-  margin-left: 32px;
-  position: absolute;
-  top: 0;
-  left: 0;
-  z-index: 10;
-`;
-
-const BackHomeLink = styled(Link)`
-  color: #6d35a7;
-  font-weight: 700;
-  font-size: 1.08rem;
-  text-decoration: none;
-  background: rgba(255,255,255,0.85);
-  padding: 7px 18px;
-  border-radius: 18px;
-  box-shadow: 0 2px 8px rgba(85,0,128,0.07);
-  transition: background 0.2s, color 0.2s;
-  &:hover {
-    background: #e0c3fc;
-    color: #550080;
-    text-decoration: underline;
-  }
+const popIn = keyframes`
+  0% { opacity: 0; transform: translateY(14px) scale(0.98); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
 `;
 
 const FullScreenWrapper = styled.div`
   min-height: 100vh;
-  width: 100vw;
-  background: linear-gradient(135deg, #e0c3fc 0%, #8ec5fc 100%);
+  width: 100%;
+  background: linear-gradient(180deg, #FFFDF6 0%, #EEF2FF 100%);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  padding: 24px 16px 40px;
   position: relative;
+  overflow: hidden;
 `;
 
-const CenteredCard = styled(Paper)`
-  max-width: 600px;
+const FloatingBubble = styled.div`
+  position: absolute;
+  border-radius: 50%;
+  opacity: 0.75;
+  pointer-events: none;
+`;
+
+const TopNav = styled.div`
   width: 100%;
-  margin: 0 auto;
-  padding: 48px 40px 40px 40px;
-  border-radius: 32px;
-  box-shadow: 0 16px 48px rgba(85,0,128,0.20), 0 2px 0 #e0c3fc;
-  background: rgba(255,255,255,0.98);
+  max-width: 500px;
+  margin-bottom: 16px;
+  position: relative;
+  z-index: 2;
+`;
+
+const BackHomeLink = styled(Link)`
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 12px;
+  background: #FFFFFF;
+  border: 2px solid #E2E8F0;
+  color: #334155;
+  font-weight: 800;
+  font-size: 0.9rem;
+  transition: all 0.2s ease;
+  &:hover {
+    border-color: #4F46E5;
+    color: #4F46E5;
+  }
+`;
+
+const RegisterCard = styled.div`
+  width: 100%;
+  max-width: 500px;
+  background: #FFFFFF;
+  border: 2px solid #E2E8F0;
+  border-radius: 28px;
+  padding: 34px 30px 30px;
+  box-shadow: 0 10px 0 #E2E8F0, 0 22px 44px rgba(15, 23, 42, 0.08);
   display: flex;
   flex-direction: column;
   align-items: center;
+  position: relative;
+  z-index: 2;
+  animation: ${popIn} 0.35s ease;
 `;
 
-const AnimatedCardBox = styled.div`
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  width: 100%;
-  max-width: 370px;
-  margin: 0 auto;
-  padding: 36px 0 24px 0;
-  animation: ${fadeInUp} 0.7s cubic-bezier(0.23, 1, 0.32, 1);
-`;
-
-const AnimatedLogoHero = styled.div`
+const SchoolBadge = styled.div`
+  width: 62px;
+  height: 62px;
+  border-radius: 20px;
+  background: #4F46E5;
   display: flex;
   align-items: center;
   justify-content: center;
-  animation: ${bounceIn} 0.9s cubic-bezier(0.23, 1, 0.32, 1);
-`;
-
-const AnimatedIconButton = styled(IconButton)`
-  transition: color 0.2s, transform 0.2s;
-  animation: ${iconFade} 0.4s;
-  &:active {
-    transform: scale(1.15);
-    color: #6d35a7;
-  }
+  margin-bottom: 14px;
+  box-shadow: 0 8px 18px rgba(79, 70, 229, 0.25);
 `;
 
 const CardTitle = styled.h1`
-  font-size: 2.1rem;
-  color: #550080;
-  font-family: 'Montserrat', 'Manrope', Arial, sans-serif;
-  font-weight: 900;
-  margin-bottom: 8px;
-  text-align: center;
-  letter-spacing: 1.1px;
-`;
-
-const CardSubtitle = styled.div`
-  font-size: 1.08rem;
-  color: #6d35a7;
-  font-weight: 500;
-  margin-bottom: 8px;
+  font-size: 2rem;
+  color: #0F172A;
+  margin-bottom: 4px;
   text-align: center;
 `;
 
-const MotivationalQuote = styled.div`
-  font-size: 1.01rem;
-  color: #888;
-  margin: 16px 0 0 0;
+const CardSubtitle = styled.p`
+  font-size: 0.96rem;
+  color: #64748B;
+  font-weight: 600;
   text-align: center;
-  font-style: italic;
-  letter-spacing: 0.2px;
+  margin-bottom: 14px;
 `;
 
-const StyledRegisterButton = styled(LightPurpleButton)`
-  font-size: 1.1rem;
-  font-weight: 700;
-  border-radius: 8px;
-  box-shadow: 0 2px 8px rgba(85,0,128,0.10);
-  transition: background 0.2s, box-shadow 0.2s;
-  &:hover {
-    background: #6d35a7;
-    box-shadow: 0 4px 16px rgba(85,0,128,0.18);
+const SubmitButton = styled.button`
+  width: 100%;
+  margin-top: 16px;
+  padding: 14px 20px;
+  border: none;
+  border-radius: 16px;
+  background: #4F46E5;
+  color: #FFFFFF;
+  font-family: 'Nunito', sans-serif;
+  font-weight: 800;
+  font-size: 1.05rem;
+  cursor: pointer;
+  box-shadow: 0 5px 0 #3730A3, 0 10px 20px rgba(79, 70, 229, 0.22);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+  &:hover:not(:disabled) {
+    transform: translateY(-2px);
+  }
+  &:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
   }
 `;
 
-const StyledLink = styled(Link)`
-  margin-top: 9px;
-  text-decoration: none;
-  color: #7f56da;
+const FooterPrompt = styled.div`
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 2px solid #F1F5F9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 0.92rem;
+  color: #64748B;
   font-weight: 600;
+`;
+
+const LoginLink = styled(Link)`
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 12px;
+  border-radius: 10px;
+  background: #E0F2FE;
+  color: #0284C7;
+  font-weight: 800;
+  font-size: 0.88rem;
+  transition: all 0.2s ease;
   &:hover {
-    color: #6d35a7;
-    text-decoration: underline;
+    background: #BAE6FD;
+    transform: translateY(-1px);
   }
 `;

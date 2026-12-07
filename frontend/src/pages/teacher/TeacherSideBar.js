@@ -1,258 +1,169 @@
 import * as React from 'react';
-import { Divider, ListItemButton, ListItemIcon, ListItemText, ListSubheader } from '@mui/material';
+import { Divider, ListItemButton, ListItemIcon, ListItemText } from '@mui/material';
 import { Link, useLocation } from 'react-router-dom';
 import styled from 'styled-components';
 import { useSelector } from 'react-redux';
 
-import HomeIcon from '@mui/icons-material/Home';
-import ExitToAppIcon from "@mui/icons-material/ExitToApp";
-import AccountCircleOutlinedIcon from "@mui/icons-material/AccountCircleOutlined";
+import HomeRoundedIcon from '@mui/icons-material/HomeRounded';
+import ExitToAppRoundedIcon from '@mui/icons-material/ExitToAppRounded';
+import AccountCircleOutlinedIcon from '@mui/icons-material/AccountCircleOutlined';
 import AnnouncementOutlinedIcon from '@mui/icons-material/AnnouncementOutlined';
 import ClassOutlinedIcon from '@mui/icons-material/ClassOutlined';
-import DashboardIcon from '@mui/icons-material/Dashboard';
+import AutoStoriesRoundedIcon from '@mui/icons-material/AutoStoriesRounded';
 
 const TeacherSideBar = () => {
     const { currentUser } = useSelector((state) => state.user);
     const sclassName = currentUser.teachSclass;
     const location = useLocation();
-    
+
     const isActive = (path) => {
-        if (path === "/") {
-            return location.pathname === "/" || location.pathname === "/Teacher/dashboard";
+        if (path === '/') {
+            return location.pathname === '/' || location.pathname === '/Teacher/dashboard';
         }
         return location.pathname.startsWith(path);
     };
+
+    const navItems = [
+        { to: '/', label: 'Home', Icon: HomeRoundedIcon },
+        { to: '/Teacher/class', label: `Class ${sclassName?.sclassName || 'Details'}`, Icon: ClassOutlinedIcon },
+        { to: '/Teacher/complain', label: 'Complain', Icon: AnnouncementOutlinedIcon },
+    ];
 
     return (
         <SidebarContainer>
             <SidebarHeader>
                 <HeaderIcon>
-                    <DashboardIcon />
+                    <AutoStoriesRoundedIcon sx={{ fontSize: 22 }} />
                 </HeaderIcon>
-                <HeaderText>
-                    <HeaderTitle>Teacher</HeaderTitle>
-                    <HeaderSubtitle>Dashboard</HeaderSubtitle>
-                </HeaderText>
+                <div>
+                    <HeaderTitle>Teacher Hub</HeaderTitle>
+                    <HeaderSubtitle>Classroom Tools</HeaderSubtitle>
+                </div>
             </SidebarHeader>
 
-            <NavigationSection>
+            <NavSection>
                 <SectionLabel>Navigation</SectionLabel>
-                
-                <NavItem 
-                    component={Link} 
-                    to="/"
-                    active={isActive("/")}
-                >
-                    <NavIcon active={isActive("/")}>
-                        <HomeIcon />
-                    </NavIcon>
-                    <NavText active={isActive("/")}>Home</NavText>
-                    <ActiveIndicator active={isActive("/")} />
-                </NavItem>
-                
-                <NavItem 
-                    component={Link} 
-                    to="/Teacher/class"
-                    active={isActive("/Teacher/class")}
-                >
-                    <NavIcon active={isActive("/Teacher/class")}>
-                        <ClassOutlinedIcon />
-                    </NavIcon>
-                    <NavText active={isActive("/Teacher/class")}>
-                        Class {sclassName?.sclassName || 'Details'}
-                    </NavText>
-                    <ActiveIndicator active={isActive("/Teacher/class")} />
-                </NavItem>
-                
-                <NavItem 
-                    component={Link} 
-                    to="/Teacher/complain"
-                    active={isActive("/Teacher/complain")}
-                >
-                    <NavIcon active={isActive("/Teacher/complain")}>
-                        <AnnouncementOutlinedIcon />
-                    </NavIcon>
-                    <NavText active={isActive("/Teacher/complain")}>Complain</NavText>
-                    <ActiveIndicator active={isActive("/Teacher/complain")} />
-                </NavItem>
-            </NavigationSection>
-            
-            <Divider sx={{ 
-                my: 2, 
-                borderColor: 'rgba(255, 255, 255, 0.1)',
-                opacity: 0.3 
-            }} />
-            
-            <UserSection>
+                {navItems.map(({ to, label, Icon }) => {
+                    const active = isActive(to);
+                    return (
+                        <NavItem key={to} component={Link} to={to} active={active ? 1 : 0}>
+                            <NavIcon active={active ? 1 : 0}>
+                                <Icon />
+                            </NavIcon>
+                            <NavText primary={label} active={active ? 1 : 0} />
+                        </NavItem>
+                    );
+                })}
+            </NavSection>
+
+            <Divider sx={{ my: 1.5, borderColor: 'rgba(255,255,255,0.18)' }} />
+
+            <NavSection>
                 <SectionLabel>Account</SectionLabel>
-                
-                <NavItem 
-                    component={Link} 
-                    to="/Teacher/profile"
-                    active={isActive("/Teacher/profile")}
-                >
-                    <NavIcon active={isActive("/Teacher/profile")}>
+                <NavItem component={Link} to="/Teacher/profile" active={isActive('/Teacher/profile') ? 1 : 0}>
+                    <NavIcon active={isActive('/Teacher/profile') ? 1 : 0}>
                         <AccountCircleOutlinedIcon />
                     </NavIcon>
-                    <NavText active={isActive("/Teacher/profile")}>Profile</NavText>
-                    <ActiveIndicator active={isActive("/Teacher/profile")} />
+                    <NavText primary="Profile" active={isActive('/Teacher/profile') ? 1 : 0} />
                 </NavItem>
-                
-                <NavItem 
-                    component={Link} 
-                    to="/logout"
-                    active={isActive("/logout")}
-                    className="logout-item"
-                >
-                    <NavIcon active={isActive("/logout")}>
-                        <ExitToAppIcon />
+                <NavItem component={Link} to="/logout" active={isActive('/logout') ? 1 : 0} className="logout-item">
+                    <NavIcon active={isActive('/logout') ? 1 : 0}>
+                        <ExitToAppRoundedIcon />
                     </NavIcon>
-                    <NavText active={isActive("/logout")}>Logout</NavText>
-                    <ActiveIndicator active={isActive("/logout")} />
+                    <NavText primary="Logout" active={isActive('/logout') ? 1 : 0} />
                 </NavItem>
-            </UserSection>
+            </NavSection>
         </SidebarContainer>
-    )
-}
+    );
+};
 
-export default TeacherSideBar
+export default TeacherSideBar;
 
 const SidebarContainer = styled.div`
-  padding: 16px 0;
-  height: 100vh;
-  min-height: 100vh;
+  padding: 12px 0 24px;
   display: flex;
   flex-direction: column;
-  background: linear-gradient(135deg, #2d115c 0%, #4b2067 100%);
+  min-height: calc(100vh - 64px);
 `;
 
 const SidebarHeader = styled.div`
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 16px 24px 24px;
-  margin-bottom: 8px;
+  padding: 12px 20px 20px;
 `;
 
 const HeaderIcon = styled.div`
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  background: #F59E0B;
+  color: #FFFFFF;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 10px;
-  background: linear-gradient(135deg, #7f56da 0%, #9c6ade 100%);
-  color: white;
-  box-shadow: 0 4px 12px rgba(127, 86, 218, 0.3);
-  
-  .MuiSvgIcon-root {
-    font-size: 20px;
-  }
+  flex-shrink: 0;
+  box-shadow: 0 4px 10px rgba(245, 158, 11, 0.35);
 `;
 
-const HeaderText = styled.div``;
-
 const HeaderTitle = styled.div`
-  font-size: 16px;
+  font-family: 'Fredoka', 'Nunito', sans-serif;
+  font-size: 1rem;
   font-weight: 700;
-  color: #fff;
-  margin-bottom: 2px;
+  color: #FFFFFF;
 `;
 
 const HeaderSubtitle = styled.div`
-  font-size: 12px;
-  color: rgba(255, 255, 255, 0.85);
-  font-weight: 500;
+  font-size: 0.78rem;
+  color: rgba(255, 255, 255, 0.8);
+  font-weight: 600;
 `;
 
-const NavigationSection = styled.div`
-  margin-bottom: 16px;
-  flex: 0 0 auto;
-`;
-
-const UserSection = styled.div`
-  margin-top: auto;
-  flex-shrink: 0;
-  padding-bottom: 60px;
+const NavSection = styled.div`
+  display: flex;
+  flex-direction: column;
 `;
 
 const SectionLabel = styled.div`
-  color: rgba(255, 255, 255, 0.7);
+  color: rgba(255, 255, 255, 0.65);
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 800;
   text-transform: uppercase;
-  letter-spacing: 0.5px;
-  padding: 0 24px 8px;
-  margin-bottom: 8px;
+  letter-spacing: 0.7px;
+  padding: 6px 20px;
 `;
 
 const NavItem = styled(ListItemButton)`
   && {
-    margin: 4px 8px;
-    border-radius: 12px;
-    padding: 12px 16px;
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    background: ${props => props.active ? 'rgba(255, 255, 255, 0.1)' : 'transparent'};
-    position: relative;
-    overflow: hidden;
-    
+    margin: 3px 10px;
+    border-radius: 14px;
+    padding: 10px 14px;
+    background: ${({ active }) => (active ? 'rgba(255, 255, 255, 0.2)' : 'transparent')};
+    border: 1.5px solid ${({ active }) => (active ? 'rgba(255, 255, 255, 0.3)' : 'transparent')};
+    transition: all 0.2s ease;
     &:hover {
-      background: rgba(255, 255, 255, 0.08);
-      transform: translateX(4px);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      background: rgba(255, 255, 255, 0.14);
+      transform: translateX(3px);
     }
-    
-    &.Mui-selected {
-      background: rgba(255, 255, 255, 0.1);
-    }
-    
-    &.logout-item {
-      margin-top: 16px;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      
-      &:hover {
-        background: rgba(239, 68, 68, 0.1);
-        border-color: rgba(239, 68, 68, 0.3);
-      }
+    &.logout-item:hover {
+      background: rgba(244, 63, 94, 0.28);
     }
   }
 `;
 
 const NavIcon = styled(ListItemIcon)`
   && {
-    min-width: 40px;
-    color: ${props => props.active ? '#7f56da' : 'rgba(255, 255, 255, 0.7)'};
-    transition: all 0.3s ease;
-    
-    .MuiSvgIcon-root {
-      font-size: 20px;
-      filter: ${props => props.active ? 'drop-shadow(0 2px 4px rgba(127, 86, 218, 0.3))' : 'none'};
-    }
+    min-width: 38px;
+    color: ${({ active }) => (active ? '#FDE68A' : 'rgba(255, 255, 255, 0.85)')};
   }
 `;
 
 const NavText = styled(ListItemText)`
   && {
     .MuiListItemText-primary {
-      color: ${props => props.active ? '#fff' : 'rgba(255, 255, 255, 0.92)'};
-      font-weight: ${props => props.active ? '600' : '500'};
+      color: #FFFFFF;
+      font-weight: ${({ active }) => (active ? 800 : 600)};
       font-size: 14px;
-      transition: all 0.3s ease;
-      text-shadow: ${props => props.active ? '0 1px 2px rgba(0, 0, 0, 0.15)' : 'none'};
     }
   }
-`;
-
-const ActiveIndicator = styled.div`
-  position: absolute;
-  right: 8px;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 4px;
-  height: 20px;
-  background: linear-gradient(135deg, #7f56da 0%, #9c6ade 100%);
-  border-radius: 2px;
-  opacity: ${props => props.active ? 1 : 0};
-  transition: all 0.3s ease;
-  box-shadow: 0 2px 4px rgba(127, 86, 218, 0.3);
 `;

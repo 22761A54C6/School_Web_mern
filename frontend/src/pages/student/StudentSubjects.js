@@ -187,7 +187,7 @@ export default StudentSubjects;
 
 const Container = styled.div`
   min-height: 100vh;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(180deg, #FFFDF6 0%, #E0F2FE 100%);
   padding: 24px;
 `;
 
@@ -238,7 +238,7 @@ const SectionIcon = styled.div`
   width: 60px;
   height: 60px;
   border-radius: 16px;
-  background: linear-gradient(135deg, #7f56da 0%, #9c6ade 100%);
+  background: linear-gradient(135deg, #0EA5E9 0%, #38BDF8 100%);
   color: white;
   
   .MuiSvgIcon-root {
@@ -333,7 +333,7 @@ const ClassDetailsContainer = styled.div``;
 
 const HeaderCard = styled(Card)`
   && {
-    background: linear-gradient(135deg, #7f56da 0%, #9c6ade 100%);
+    background: linear-gradient(135deg, #0EA5E9 0%, #38BDF8 100%);
     color: white;
     border-radius: 16px;
     margin-bottom: 24px;
@@ -409,7 +409,7 @@ const ClassInfoIcon = styled.div`
   width: 48px;
   height: 48px;
   border-radius: 12px;
-  background: linear-gradient(135deg, #7f56da 0%, #9c6ade 100%);
+  background: linear-gradient(135deg, #0EA5E9 0%, #38BDF8 100%);
   color: white;
   
   .MuiSvgIcon-root {
@@ -487,7 +487,7 @@ const SubjectCardIcon = styled.div`
   width: 40px;
   height: 40px;
   border-radius: 10px;
-  background: linear-gradient(135deg, #7f56da 0%, #9c6ade 100%);
+  background: linear-gradient(135deg, #0EA5E9 0%, #38BDF8 100%);
   color: white;
   
   .MuiSvgIcon-root {
@@ -527,7 +527,7 @@ const StyledBottomNavigation = styled(BottomNavigation)`
       color: #64748b;
       
       &.Mui-selected {
-        color: #7f56da;
+        color: #0EA5E9;
       }
     }
   }

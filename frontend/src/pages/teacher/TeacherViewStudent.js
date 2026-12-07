@@ -264,7 +264,7 @@ export default TeacherViewStudent
 
 const StudentViewContainer = styled.div`
   min-height: 100vh;
-  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+  background: #FFFDF6;
   padding: 24px;
 `;
 
@@ -281,9 +281,9 @@ const StudentAvatar = styled(Avatar)`
   && {
     width: 100px;
     height: 100px;
-    background: linear-gradient(135deg, #7f56da 0%, #9c6ade 100%);
+    background: linear-gradient(135deg, #0EA5E9 0%, #38BDF8 100%);
     font-size: 48px;
-    box-shadow: 0 8px 32px rgba(127, 86, 218, 0.3);
+    box-shadow: 0 8px 32px rgba(14, 165, 233, 0.3);
   }
 `;
 
@@ -304,7 +304,7 @@ const StudentName = styled.h1`
 
 const StudentRole = styled.p`
   font-size: 1.1rem;
-  color: #7f56da;
+  color: #0EA5E9;
   font-weight: 600;
   margin: 0;
   text-transform: uppercase;
@@ -340,7 +340,7 @@ const InfoCard = styled(Card)`
     border-radius: 16px;
     background: white;
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-    border: 1px solid rgba(127, 86, 218, 0.1);
+    border: 1px solid rgba(14, 165, 233, 0.1);
     overflow: hidden;
   }
 `;
@@ -350,7 +350,7 @@ const AttendanceCard = styled(Card)`
     border-radius: 16px;
     background: white;
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-    border: 1px solid rgba(127, 86, 218, 0.1);
+    border: 1px solid rgba(14, 165, 233, 0.1);
     overflow: hidden;
   }
 `;
@@ -360,7 +360,7 @@ const MarksCard = styled(Card)`
     border-radius: 16px;
     background: white;
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-    border: 1px solid rgba(127, 86, 218, 0.1);
+    border: 1px solid rgba(14, 165, 233, 0.1);
     overflow: hidden;
   }
 `;
@@ -403,7 +403,7 @@ const InfoValue = styled(Typography)`
 
 const ClassChip = styled(Chip)`
   && {
-    background: linear-gradient(135deg, #7f56da 0%, #9c6ade 100%);
+    background: linear-gradient(135deg, #0EA5E9 0%, #38BDF8 100%);
     color: white;
     font-weight: 600;
     height: 24px;
@@ -422,7 +422,7 @@ const StatItem = styled.div`
   padding: 16px;
   border-radius: 12px;
   background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
-  border: 1px solid rgba(127, 86, 218, 0.1);
+  border: 1px solid rgba(14, 165, 233, 0.1);
 `;
 
 const StatLabel = styled(Typography)`
@@ -437,7 +437,7 @@ const StatLabel = styled(Typography)`
 const StatValue = styled(Typography)`
   && {
     font-size: 1.5rem;
-    color: #7f56da;
+    color: #0EA5E9;
     font-weight: 700;
   }
 `;
@@ -493,7 +493,7 @@ const MarksLabel = styled(Typography)`
 const MarksValue = styled(Typography)`
   && {
     font-size: 1.5rem;
-    color: #7f56da;
+    color: #0EA5E9;
     font-weight: 700;
   }
 `;
@@ -507,18 +507,18 @@ const ActionSection = styled.div`
 
 const ActionButton = styled(Button)`
   && {
-    background: linear-gradient(135deg, #7f56da 0%, #9c6ade 100%);
+    background: linear-gradient(135deg, #0EA5E9 0%, #38BDF8 100%);
     color: white;
     text-transform: none;
     font-weight: 600;
     border-radius: 8px;
     padding: 12px 24px;
-    box-shadow: 0 4px 12px rgba(127, 86, 218, 0.3);
+    box-shadow: 0 4px 12px rgba(14, 165, 233, 0.3);
     transition: all 0.3s ease;
     
     &:hover {
       background: linear-gradient(135deg, #6b46c1 0%, #8b5cf6 100%);
-      box-shadow: 0 6px 20px rgba(127, 86, 218, 0.4);
+      box-shadow: 0 6px 20px rgba(14, 165, 233, 0.4);
       transform: translateY(-2px);
     }
   }

@@ -26,7 +26,7 @@ const StudentProfile = () => {
       <ProfileCard>
         <ProfileHeader>
           <ProfileAvatar>
-            <Avatar alt="Student Avatar" sx={{ width: 120, height: 120, fontSize: '48px', boxShadow: '0 8px 25px rgba(127, 86, 218, 0.3)' }}>
+            <Avatar alt="Student Avatar" sx={{ width: 120, height: 120, fontSize: '48px', boxShadow: '0 8px 25px rgba(14, 165, 233, 0.3)' }}>
               {String(currentUser.name).charAt(0)}
             </Avatar>
           </ProfileAvatar>
@@ -168,7 +168,7 @@ export default StudentProfile
 
 const PageContainer = styled.div`
   min-height: 100vh;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(180deg, #FFFDF6 0%, #E0F2FE 100%);
   padding: 24px;
   animation: fadeIn 0.5s ease-in-out;
   
@@ -195,7 +195,7 @@ const ProfileCard = styled(Card)`
 `;
 
 const ProfileHeader = styled.div`
-  background: linear-gradient(135deg, #7f56da 0%, #9c6ade 100%);
+  background: linear-gradient(135deg, #0EA5E9 0%, #38BDF8 100%);
   color: white;
   padding: 32px 24px;
   display: flex;
@@ -276,7 +276,7 @@ const DetailIcon = styled.div`
   width: 48px;
   height: 48px;
   border-radius: 12px;
-  background: linear-gradient(135deg, #7f56da 0%, #9c6ade 100%);
+  background: linear-gradient(135deg, #0EA5E9 0%, #38BDF8 100%);
   color: white;
   
   .MuiSvgIcon-root {
@@ -324,7 +324,7 @@ const PersonalInfoCard = styled(Card)`
 `;
 
 const PersonalInfoHeader = styled.div`
-  background: linear-gradient(135deg, #7f56da 0%, #9c6ade 100%);
+  background: linear-gradient(135deg, #0EA5E9 0%, #38BDF8 100%);
   color: white;
   padding: 24px;
   display: flex;
@@ -385,7 +385,7 @@ const InfoIcon = styled.div`
   width: 40px;
   height: 40px;
   border-radius: 10px;
-  background: linear-gradient(135deg, #7f56da 0%, #9c6ade 100%);
+  background: linear-gradient(135deg, #0EA5E9 0%, #38BDF8 100%);
   color: white;
   
   .MuiSvgIcon-root {

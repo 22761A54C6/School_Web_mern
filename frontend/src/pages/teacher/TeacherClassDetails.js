@@ -220,7 +220,7 @@ export default TeacherClassDetails;
 
 const ClassDetailsContainer = styled.div`
   min-height: 100vh;
-  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+  background: #FFFDF6;
   padding: 24px;
 `;
 
@@ -240,9 +240,9 @@ const HeaderIcon = styled.div`
   width: 80px;
   height: 80px;
   border-radius: 20px;
-  background: linear-gradient(135deg, #7f56da 0%, #9c6ade 100%);
+  background: linear-gradient(135deg, #0EA5E9 0%, #38BDF8 100%);
   color: white;
-  box-shadow: 0 8px 32px rgba(127, 86, 218, 0.3);
+  box-shadow: 0 8px 32px rgba(14, 165, 233, 0.3);
   
   .MuiSvgIcon-root {
     font-size: 40px;
@@ -298,7 +298,7 @@ const EmptyIcon = styled.div`
   width: 100px;
   height: 100px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #7f56da 0%, #9c6ade 100%);
+  background: linear-gradient(135deg, #0EA5E9 0%, #38BDF8 100%);
   color: white;
   margin: 0 auto 24px;
   
@@ -340,7 +340,7 @@ const TableContainer = styled.div`
   background: white;
   border-radius: 16px;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-  border: 1px solid rgba(127, 86, 218, 0.1);
+  border: 1px solid rgba(14, 165, 233, 0.1);
   overflow: hidden;
 `;
 
@@ -353,17 +353,17 @@ const ActionButtons = styled.div`
 
 const ViewButton = styled(Button)`
   && {
-    background: linear-gradient(135deg, #7f56da 0%, #9c6ade 100%);
+    background: linear-gradient(135deg, #0EA5E9 0%, #38BDF8 100%);
     color: white;
     text-transform: none;
     font-weight: 600;
     border-radius: 8px;
-    box-shadow: 0 2px 8px rgba(127, 86, 218, 0.3);
+    box-shadow: 0 2px 8px rgba(14, 165, 233, 0.3);
     transition: all 0.3s ease;
     
     &:hover {
       background: linear-gradient(135deg, #6b46c1 0%, #8b5cf6 100%);
-      box-shadow: 0 4px 12px rgba(127, 86, 218, 0.4);
+      box-shadow: 0 4px 12px rgba(14, 165, 233, 0.4);
       transform: translateY(-1px);
     }
   }
@@ -371,12 +371,12 @@ const ViewButton = styled(Button)`
 
 const ActionButton = styled(Button)`
   && {
-    background: linear-gradient(135deg, #7f56da 0%, #9c6ade 100%);
+    background: linear-gradient(135deg, #0EA5E9 0%, #38BDF8 100%);
     color: white;
     text-transform: none;
     font-weight: 600;
     border-radius: 8px 0 0 8px;
-    box-shadow: 0 2px 8px rgba(127, 86, 218, 0.3);
+    box-shadow: 0 2px 8px rgba(14, 165, 233, 0.3);
     transition: all 0.3s ease;
     
     &:hover {
@@ -387,12 +387,12 @@ const ActionButton = styled(Button)`
 
 const DropdownButton = styled(Button)`
   && {
-    background: linear-gradient(135deg, #7f56da 0%, #9c6ade 100%);
+    background: linear-gradient(135deg, #0EA5E9 0%, #38BDF8 100%);
     color: white;
     text-transform: none;
     font-weight: 600;
     border-radius: 0 8px 8px 0;
-    box-shadow: 0 2px 8px rgba(127, 86, 218, 0.3);
+    box-shadow: 0 2px 8px rgba(14, 165, 233, 0.3);
     transition: all 0.3s ease;
     
     &:hover {

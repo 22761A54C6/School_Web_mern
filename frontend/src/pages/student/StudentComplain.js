@@ -146,7 +146,7 @@ const PageContainer = styled.div`
   align-items: center;
   justify-content: center;
   padding: 24px;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(180deg, #FFFDF6 0%, #E0F2FE 100%);
   animation: fadeIn 0.5s ease-in-out;
   
   @keyframes fadeIn {
@@ -172,7 +172,7 @@ const ComplaintCard = styled(Card)`
 `;
 
 const HeaderSection = styled.div`
-  background: linear-gradient(135deg, #7f56da 0%, #9c6ade 100%);
+  background: linear-gradient(135deg, #0EA5E9 0%, #38BDF8 100%);
   color: white;
   padding: 32px 24px;
   display: flex;
@@ -189,7 +189,7 @@ const HeaderIcon = styled.div`
   border-radius: 16px;
   background: rgba(255, 255, 255, 0.2);
   color: white;
-  box-shadow: 0 8px 25px rgba(127, 86, 218, 0.3);
+  box-shadow: 0 8px 25px rgba(14, 165, 233, 0.3);
   
   .MuiSvgIcon-root {
     font-size: 28px;
@@ -217,7 +217,7 @@ const HeaderSubtitle = styled(Typography)`
 
 const InfoSection = styled.div`
   background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
-  border-left: 4px solid #7f56da;
+  border-left: 4px solid #0EA5E9;
   padding: 16px 24px;
   display: flex;
   align-items: flex-start;
@@ -231,7 +231,7 @@ const InfoSectionIcon = styled.div`
   width: 32px;
   height: 32px;
   border-radius: 8px;
-  background: linear-gradient(135deg, #7f56da 0%, #9c6ade 100%);
+  background: linear-gradient(135deg, #0EA5E9 0%, #38BDF8 100%);
   color: white;
   flex-shrink: 0;
   
@@ -282,7 +282,7 @@ const DateFieldLabel = styled.div`
   
   .MuiSvgIcon-root {
     font-size: 18px;
-    color: #7f56da;
+    color: #0EA5E9;
   }
 `;
 
@@ -299,7 +299,7 @@ const ComplaintFieldLabel = styled.div`
   
   .MuiSvgIcon-root {
     font-size: 18px;
-    color: #7f56da;
+    color: #0EA5E9;
   }
 `;
 
@@ -311,13 +311,13 @@ const StyledTextField = styled(TextField)`
       
       &:hover {
         .MuiOutlinedInput-notchedOutline {
-          border-color: #7f56da;
+          border-color: #0EA5E9;
         }
       }
       
       &.Mui-focused {
         .MuiOutlinedInput-notchedOutline {
-          border-color: #7f56da;
+          border-color: #0EA5E9;
           border-width: 2px;
         }
       }
@@ -338,7 +338,7 @@ const CharacterCount = styled.div`
 `;
 
 const SubmitButton = styled.button`
-  background: linear-gradient(135deg, #7f56da 0%, #9c6ade 100%);
+  background: linear-gradient(135deg, #0EA5E9 0%, #38BDF8 100%);
   border: none;
   border-radius: 12px;
   padding: 16px 32px;
@@ -356,7 +356,7 @@ const SubmitButton = styled.button`
   &:hover:not(:disabled) {
     background: linear-gradient(135deg, #6b46c1 0%, #8b5cf6 100%);
     transform: translateY(-2px);
-    box-shadow: 0 8px 16px rgba(127, 86, 218, 0.3);
+    box-shadow: 0 8px 16px rgba(14, 165, 233, 0.3);
   }
   
   &:disabled {

@@ -78,10 +78,10 @@ const TeacherComplain = () => {
                   '& .MuiOutlinedInput-root': {
                     borderRadius: 2,
                     '&:hover fieldset': {
-                      borderColor: '#7f56da',
+                      borderColor: '#0EA5E9',
                     },
                     '&.Mui-focused fieldset': {
-                      borderColor: '#7f56da',
+                      borderColor: '#0EA5E9',
                     },
                   },
                 }}
@@ -103,10 +103,10 @@ const TeacherComplain = () => {
                   '& .MuiOutlinedInput-root': {
                     borderRadius: 2,
                     '&:hover fieldset': {
-                      borderColor: '#7f56da',
+                      borderColor: '#0EA5E9',
                     },
                     '&.Mui-focused fieldset': {
-                      borderColor: '#7f56da',
+                      borderColor: '#0EA5E9',
                     },
                   },
                 }}
@@ -178,7 +178,7 @@ export default TeacherComplain;
 
 const ComplainContainer = styled.div`
   min-height: 100vh;
-  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+  background: #FFFDF6;
   padding: 24px;
 `;
 
@@ -198,9 +198,9 @@ const HeaderIcon = styled.div`
   width: 80px;
   height: 80px;
   border-radius: 20px;
-  background: linear-gradient(135deg, #7f56da 0%, #9c6ade 100%);
+  background: linear-gradient(135deg, #0EA5E9 0%, #38BDF8 100%);
   color: white;
-  box-shadow: 0 8px 32px rgba(127, 86, 218, 0.3);
+  box-shadow: 0 8px 32px rgba(14, 165, 233, 0.3);
   
   .MuiSvgIcon-root {
     font-size: 40px;
@@ -236,7 +236,7 @@ const ComplainCard = styled(Card)`
     border-radius: 16px;
     background: white;
     box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
-    border: 1px solid rgba(127, 86, 218, 0.1);
+    border: 1px solid rgba(14, 165, 233, 0.1);
     overflow: hidden;
   }
 `;
@@ -245,7 +245,7 @@ const CardHeader = styled(CardContent)`
   && {
     padding: 32px 32px 24px;
     text-align: center;
-    background: linear-gradient(135deg, #7f56da 0%, #9c6ade 100%);
+    background: linear-gradient(135deg, #0EA5E9 0%, #38BDF8 100%);
     color: white;
     
     .MuiTypography-h5 {
@@ -278,9 +278,9 @@ const PriorityButtons = styled.div`
 const PriorityButton = styled.button`
   flex: 1;
   padding: 12px 24px;
-  border: 2px solid ${props => props.selected ? '#7f56da' : '#e0e0e0'};
+  border: 2px solid ${props => props.selected ? '#0EA5E9' : '#e0e0e0'};
   border-radius: 8px;
-  background: ${props => props.selected ? '#7f56da' : 'transparent'};
+  background: ${props => props.selected ? '#0EA5E9' : 'transparent'};
   color: ${props => props.selected ? 'white' : '#666'};
   font-weight: 600;
   font-size: 14px;
@@ -288,9 +288,9 @@ const PriorityButton = styled.button`
   transition: all 0.3s ease;
   
   &:hover {
-    border-color: #7f56da;
-    background: ${props => props.selected ? '#7f56da' : 'rgba(127, 86, 218, 0.1)'};
-    color: ${props => props.selected ? 'white' : '#7f56da'};
+    border-color: #0EA5E9;
+    background: ${props => props.selected ? '#0EA5E9' : 'rgba(14, 165, 233, 0.1)'};
+    color: ${props => props.selected ? 'white' : '#0EA5E9'};
   }
 `;
 
@@ -300,19 +300,19 @@ const SubmitSection = styled.div`
 
 const SubmitButton = styled(Button)`
   && {
-    background: linear-gradient(135deg, #7f56da 0%, #9c6ade 100%);
+    background: linear-gradient(135deg, #0EA5E9 0%, #38BDF8 100%);
     color: white;
     padding: 12px 32px;
     border-radius: 8px;
     font-weight: 600;
     text-transform: none;
     font-size: 16px;
-    box-shadow: 0 4px 12px rgba(127, 86, 218, 0.3);
+    box-shadow: 0 4px 12px rgba(14, 165, 233, 0.3);
     transition: all 0.3s ease;
     
     &:hover {
       background: linear-gradient(135deg, #6b46c1 0%, #8b5cf6 100%);
-      box-shadow: 0 6px 20px rgba(127, 86, 218, 0.4);
+      box-shadow: 0 6px 20px rgba(14, 165, 233, 0.4);
       transform: translateY(-2px);
     }
   }

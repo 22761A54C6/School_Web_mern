@@ -285,7 +285,7 @@ export default ViewSubject
 
 const Container = styled.div`
   min-height: 100vh;
-  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+  background: #FFFDF6;
   padding: 24px;
 `;
 
@@ -340,12 +340,12 @@ const StyledTabList = styled(TabList)`
       min-height: 64px;
       
       &.Mui-selected {
-        color: #7f56da;
+        color: #0EA5E9;
       }
     }
     
     .MuiTabs-indicator {
-      background-color: #7f56da;
+      background-color: #0EA5E9;
       height: 3px;
     }
   }
@@ -359,7 +359,7 @@ const StyledTab = styled(Tab)`
     font-size: 16px;
     
     &.Mui-selected {
-      color: #7f56da;
+      color: #0EA5E9;
     }
   }
 `;
@@ -381,7 +381,7 @@ const DetailsContainer = styled.div``;
 
 const HeaderCard = styled(Card)`
   && {
-    background: linear-gradient(135deg, #7f56da 0%, #9c6ade 100%);
+    background: linear-gradient(135deg, #0EA5E9 0%, #38BDF8 100%);
     color: white;
     border-radius: 16px;
     margin-bottom: 24px;
@@ -457,7 +457,7 @@ const DetailIcon = styled.div`
   width: 48px;
   height: 48px;
   border-radius: 12px;
-  background: linear-gradient(135deg, #7f56da 0%, #9c6ade 100%);
+  background: linear-gradient(135deg, #0EA5E9 0%, #38BDF8 100%);
   color: white;
   
   .MuiSvgIcon-root {
@@ -490,7 +490,7 @@ const DetailValue = styled(Typography)`
 `;
 
 const AddTeacherButton = styled.button`
-  background: linear-gradient(135deg, #7f56da 0%, #9c6ade 100%);
+  background: linear-gradient(135deg, #0EA5E9 0%, #38BDF8 100%);
   border: none;
   border-radius: 8px;
   padding: 8px 16px;
@@ -504,7 +504,7 @@ const AddTeacherButton = styled.button`
   &:hover {
     background: linear-gradient(135deg, #6b46c1 0%, #8b5cf6 100%);
     transform: translateY(-1px);
-    box-shadow: 0 4px 12px rgba(127, 86, 218, 0.3);
+    box-shadow: 0 4px 12px rgba(14, 165, 233, 0.3);
   }
 `;
 
@@ -559,7 +559,7 @@ const EmptyStateIcon = styled.div`
   width: 80px;
   height: 80px;
   border-radius: 20px;
-  background: linear-gradient(135deg, #7f56da 0%, #9c6ade 100%);
+  background: linear-gradient(135deg, #0EA5E9 0%, #38BDF8 100%);
   color: white;
   margin: 0 auto 24px;
   
@@ -587,7 +587,7 @@ const EmptyStateSubtitle = styled(Typography)`
 `;
 
 const AddStudentsButton = styled.button`
-  background: linear-gradient(135deg, #7f56da 0%, #9c6ade 100%);
+  background: linear-gradient(135deg, #0EA5E9 0%, #38BDF8 100%);
   border: none;
   border-radius: 12px;
   padding: 12px 24px;
@@ -601,7 +601,7 @@ const AddStudentsButton = styled.button`
   &:hover {
     background: linear-gradient(135deg, #6b46c1 0%, #8b5cf6 100%);
     transform: translateY(-2px);
-    box-shadow: 0 8px 16px rgba(127, 86, 218, 0.3);
+    box-shadow: 0 8px 16px rgba(14, 165, 233, 0.3);
   }
 `;
 
@@ -619,7 +619,7 @@ const StyledBottomNavigation = styled(BottomNavigation)`
       color: #64748b;
       
       &.Mui-selected {
-        color: #7f56da;
+        color: #0EA5E9;
       }
     }
   }
@@ -651,7 +651,7 @@ const ViewButton = styled.button`
 `;
 
 const AttendanceButton = styled.button`
-  background: linear-gradient(135deg, #7f56da 0%, #9c6ade 100%);
+  background: linear-gradient(135deg, #0EA5E9 0%, #38BDF8 100%);
   border: none;
   border-radius: 8px;
   padding: 6px 12px;
@@ -665,7 +665,7 @@ const AttendanceButton = styled.button`
   &:hover {
     background: linear-gradient(135deg, #6b46c1 0%, #8b5cf6 100%);
     transform: translateY(-1px);
-    box-shadow: 0 4px 12px rgba(127, 86, 218, 0.3);
+    box-shadow: 0 4px 12px rgba(14, 165, 233, 0.3);
   }
 `;
 

@@ -6,48 +6,47 @@ const COLOR_MAP = {
   Present: '#22c55e',
   Absent: '#ef4444',
 };
-const COLORS = ['#22c55e', '#ef4444', '#7f56da', '#6d35a7', '#550080', '#8e44ad', '#9b59b6', '#3498db', '#2980b9', '#27ae60'];
+const COLORS = ['#10B981', '#FF6B6B', '#0EA5E9', '#F59E0B', '#4F46E5', '#EC4899', '#14B8A6', '#8B5CF6'];
 
 const RADIAN = Math.PI / 180;
 
 const ChartContainer = styled.div`
-  background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
-  border-radius: 16px;
+  background: #FFFFFF;
+  border-radius: 24px;
   padding: 24px;
-  box-shadow: 0 4px 20px rgba(127, 86, 218, 0.1);
-  border: 1px solid rgba(127, 86, 218, 0.05);
+  box-shadow: 0 6px 0 #E2E8F0, 0 12px 24px rgba(15, 23, 42, 0.05);
+  border: 2px solid #E2E8F0;
   margin: 16px 0;
 `;
 
 const ChartTitle = styled.h2`
-  color: #550080;
+  color: #0F172A;
   font-weight: 700;
-  font-size: 20px;
+  font-size: 1.3rem;
   margin-bottom: 16px;
   text-align: center;
 `;
 
 const CustomTooltip = styled.div`
-  background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
-  border-radius: 12px;
-  padding: 16px;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
-  border: 1px solid rgba(127, 86, 218, 0.1);
-  backdrop-filter: blur(10px);
+  background: #FFFFFF;
+  border-radius: 14px;
+  padding: 14px;
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.14);
+  border: 2px solid #E2E8F0;
   min-width: 150px;
 `;
 
 const TooltipText = styled.p`
   margin: 4px 0;
-  font-weight: 500;
-  color: #6c757d;
+  font-weight: 600;
+  color: #64748B;
   font-size: 14px;
 `;
 
 const TooltipValue = styled.div`
-  margin: 8px 0 4px 0;
-  font-weight: 600;
-  color: #7f56da;
+  margin: 6px 0 2px 0;
+  font-weight: 800;
+  color: #0284C7;
   font-size: 18px;
 `;
 
@@ -62,7 +61,7 @@ const ChartArea = styled.div`
   margin: 0 auto 16px auto;
   background: #fff;
   border-radius: 32px;
-  box-shadow: 0 8px 32px rgba(127, 86, 218, 0.12);
+  box-shadow: 0 8px 32px rgba(14, 165, 233, 0.12);
   padding: 0;
   @media (max-width: 900px) {
     max-width: 480px;
@@ -81,9 +80,9 @@ const CenterLabel = styled.div`
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  font-size: 3rem;
-  font-weight: 700;
-  color: #7f56da;
+  font-size: 2.4rem;
+  font-weight: 800;
+  color: #0284C7;
   text-align: center;
   pointer-events: none;
   @media (max-width: 900px) {
@@ -180,8 +179,8 @@ const CustomPieChart = ({ data, title = "Pie Chart" }) => {
                         <PieChart>
                             <defs>
                                 <radialGradient id="pieGradient" cx="50%" cy="50%" r="80%">
-                                    <stop offset="0%" stopColor="#b794f4" stopOpacity={0.7} />
-                                    <stop offset="100%" stopColor="#7f56da" stopOpacity={1} />
+                                    <stop offset="0%" stopColor="#BAE6FD" stopOpacity={0.7} />
+                                    <stop offset="100%" stopColor="#0EA5E9" stopOpacity={1} />
                                 </radialGradient>
                             </defs>
                             <Pie
@@ -198,7 +197,7 @@ const CustomPieChart = ({ data, title = "Pie Chart" }) => {
                                 strokeWidth={2}
                                 isAnimationActive={true}
                                 animationDuration={1200}
-                                style={{ filter: 'drop-shadow(0 4px 16px rgba(127,86,218,0.15))' }}
+                                style={{ filter: 'drop-shadow(0 4px 16px rgba(14,165,233,0.15))' }}
                             >
                                 {data.map((entry, index) => (
                                     <Cell 

@@ -164,7 +164,7 @@ export default ShowSubjects;
 const Container = styled.div`
   padding: 24px;
   min-height: 100vh;
-  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+  background: #FFFDF6;
 `;
 
 const HeaderSection = styled.div`
@@ -184,7 +184,7 @@ const HeaderIcon = styled.div`
   width: 60px;
   height: 60px;
   border-radius: 16px;
-  background: linear-gradient(135deg, #7f56da 0%, #9c6ade 100%);
+  background: linear-gradient(135deg, #0EA5E9 0%, #38BDF8 100%);
   color: white;
   
   .MuiSvgIcon-root {
@@ -256,7 +256,7 @@ const EmptyStateIcon = styled.div`
   width: 80px;
   height: 80px;
   border-radius: 20px;
-  background: linear-gradient(135deg, #7f56da 0%, #9c6ade 100%);
+  background: linear-gradient(135deg, #0EA5E9 0%, #38BDF8 100%);
   color: white;
   margin: 0 auto 24px;
   
@@ -284,7 +284,7 @@ const EmptyStateSubtitle = styled(Typography)`
 `;
 
 const AddSubjectButton = styled.button`
-  background: linear-gradient(135deg, #7f56da 0%, #9c6ade 100%);
+  background: linear-gradient(135deg, #0EA5E9 0%, #38BDF8 100%);
   border: none;
   border-radius: 12px;
   padding: 12px 24px;
@@ -298,7 +298,7 @@ const AddSubjectButton = styled.button`
   &:hover {
     background: linear-gradient(135deg, #6b46c1 0%, #8b5cf6 100%);
     transform: translateY(-2px);
-    box-shadow: 0 8px 16px rgba(127, 86, 218, 0.3);
+    box-shadow: 0 8px 16px rgba(14, 165, 233, 0.3);
   }
 `;
 

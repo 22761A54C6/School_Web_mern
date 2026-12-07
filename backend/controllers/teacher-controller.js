@@ -1,22 +1,42 @@
 const bcrypt = require('bcrypt');
-const Teacher = require('../models/teacherSchema.js');
+const { User, Teacher } = require('../models/userSchema.js');
 const Subject = require('../models/subjectSchema.js');
+const School = require('../models/schoolSchema.js');
+const { resolveSchool, resolveSchoolObjectId } = require('../utils/schoolHelper.js');
+const { populateClassField } = require('../utils/classHelper.js');
 
 const teacherRegister = async (req, res) => {
-    const { name, email, password, role, school, teachSubject, teachSclass } = req.body;
+    const { name, email, password, role, school, adminID, schoolId, teachSubject, teachSclass } = req.body;
     try {
+        const resolvedSchool = await resolveSchool(school || adminID || schoolId);
+        if (!resolvedSchool) {
+            return res.status(404).send({ message: 'School not found' });
+        }
+
         const salt = await bcrypt.genSalt(10);
         const hashedPass = await bcrypt.hash(password, salt);
 
-        const teacher = new Teacher({ name, email, password: hashedPass, role, school, teachSubject, teachSclass });
+        const teacher = new Teacher({
+            name,
+            email,
+            password: hashedPass,
+            role,
+            school: resolvedSchool._id,
+            schoolId: resolvedSchool.schoolId,
+            teachSubject,
+            teachSclass,
+        });
 
-        const existingTeacherByEmail = await Teacher.findOne({ email });
+        const existingTeacherByEmail = await User.findOne({ email });
 
         if (existingTeacherByEmail) {
             res.send({ message: 'Email already exists' });
         }
         else {
             let result = await teacher.save();
+            await School.findByIdAndUpdate(resolvedSchool._id, {
+                $addToSet: { 'roles.teachers': result._id },
+            });
             await Subject.findByIdAndUpdate(teachSubject, { teacher: teacher._id });
             result.password = undefined;
             res.send(result);
@@ -30,12 +50,20 @@ const teacherLogIn = async (req, res) => {
     try {
         let teacher = await Teacher.findOne({ email: req.body.email });
         if (teacher) {
+            const selectedSchool = req.body.schoolId || req.body.school;
+            if (
+                selectedSchool &&
+                String(teacher.school) !== String(selectedSchool) &&
+                String(teacher.schoolId) !== String(selectedSchool)
+            ) {
+                return res.send({ message: "Teacher does not belong to the selected school" });
+            }
             const validated = await bcrypt.compare(req.body.password, teacher.password);
             if (validated) {
                 teacher = await teacher.populate("teachSubject", "subName sessions")
-                teacher = await teacher.populate("school", "schoolName")
-                teacher = await teacher.populate("teachSclass", "sclassName")
-                teacher.password = undefined;
+                teacher = await teacher.populate("school", "schoolName schoolId")
+                teacher = await populateClassField(teacher, 'teachSclass');
+                delete teacher.password;
                 res.send(teacher);
             } else {
                 res.send({ message: "Invalid password" });
@@ -50,12 +78,14 @@ const teacherLogIn = async (req, res) => {
 
 const getTeachers = async (req, res) => {
     try {
-        let teachers = await Teacher.find({ school: req.params.id })
-            .populate("teachSubject", "subName")
-            .populate("teachSclass", "sclassName");
+        const schoolId = await resolveSchoolObjectId(req.params.id);
+        let teachers = await Teacher.find({ school: schoolId })
+            .populate("teachSubject", "subName");
         if (teachers.length > 0) {
-            let modifiedTeachers = teachers.map((teacher) => {
-                return { ...teacher._doc, password: undefined };
+            let populatedTeachers = await populateClassField(teachers, 'teachSclass');
+            let modifiedTeachers = populatedTeachers.map((teacher) => {
+                delete teacher.password;
+                return teacher;
             });
             res.send(modifiedTeachers);
         } else {
@@ -70,10 +100,10 @@ const getTeacherDetail = async (req, res) => {
     try {
         let teacher = await Teacher.findById(req.params.id)
             .populate("teachSubject", "subName sessions")
-            .populate("school", "schoolName")
-            .populate("teachSclass", "sclassName")
+            .populate("school", "schoolName schoolId")
         if (teacher) {
-            teacher.password = undefined;
+            teacher = await populateClassField(teacher, 'teachSclass');
+            delete teacher.password;
             res.send(teacher);
         }
         else {
@@ -104,11 +134,20 @@ const updateTeacherSubject = async (req, res) => {
 const deleteTeacher = async (req, res) => {
     try {
         const deletedTeacher = await Teacher.findByIdAndDelete(req.params.id);
+        if (!deletedTeacher) {
+            return res.send({ message: 'Teacher not found' });
+        }
 
         await Subject.updateOne(
             { teacher: deletedTeacher._id, teacher: { $exists: true } },
             { $unset: { teacher: 1 } }
         );
+
+        if (deletedTeacher.school) {
+            await School.findByIdAndUpdate(deletedTeacher.school, {
+                $pull: { 'roles.teachers': deletedTeacher._id },
+            });
+        }
 
         res.send(deletedTeacher);
     } catch (error) {
@@ -118,7 +157,9 @@ const deleteTeacher = async (req, res) => {
 
 const deleteTeachers = async (req, res) => {
     try {
-        const deletionResult = await Teacher.deleteMany({ school: req.params.id });
+        const schoolId = await resolveSchoolObjectId(req.params.id);
+        const teachersToDelete = await Teacher.find({ school: schoolId }, '_id');
+        const deletionResult = await Teacher.deleteMany({ school: schoolId });
 
         const deletedCount = deletionResult.deletedCount || 0;
 
@@ -127,12 +168,14 @@ const deleteTeachers = async (req, res) => {
             return;
         }
 
-        const deletedTeachers = await Teacher.find({ school: req.params.id });
-
         await Subject.updateMany(
-            { teacher: { $in: deletedTeachers.map(teacher => teacher._id) }, teacher: { $exists: true } },
+            { teacher: { $in: teachersToDelete.map(teacher => teacher._id) }, teacher: { $exists: true } },
             { $unset: { teacher: "" }, $unset: { teacher: null } }
         );
+
+        await School.findByIdAndUpdate(schoolId, {
+            $pull: { 'roles.teachers': { $in: teachersToDelete.map(t => t._id) } },
+        });
 
         res.send(deletionResult);
     } catch (error) {
@@ -142,7 +185,8 @@ const deleteTeachers = async (req, res) => {
 
 const deleteTeachersByClass = async (req, res) => {
     try {
-        const deletionResult = await Teacher.deleteMany({ sclassName: req.params.id });
+        const teachersToDelete = await Teacher.find({ teachSclass: req.params.id }, '_id school');
+        const deletionResult = await Teacher.deleteMany({ teachSclass: req.params.id });
 
         const deletedCount = deletionResult.deletedCount || 0;
 
@@ -151,12 +195,18 @@ const deleteTeachersByClass = async (req, res) => {
             return;
         }
 
-        const deletedTeachers = await Teacher.find({ sclassName: req.params.id });
-
         await Subject.updateMany(
-            { teacher: { $in: deletedTeachers.map(teacher => teacher._id) }, teacher: { $exists: true } },
+            { teacher: { $in: teachersToDelete.map(teacher => teacher._id) }, teacher: { $exists: true } },
             { $unset: { teacher: "" }, $unset: { teacher: null } }
         );
+
+        const schoolIds = [...new Set(teachersToDelete.map(t => String(t.school)).filter(Boolean))];
+        if (schoolIds.length > 0) {
+            await School.updateMany(
+                { _id: { $in: schoolIds } },
+                { $pull: { 'roles.teachers': { $in: teachersToDelete.map(t => t._id) } } }
+            );
+        }
 
         res.send(deletionResult);
     } catch (error) {

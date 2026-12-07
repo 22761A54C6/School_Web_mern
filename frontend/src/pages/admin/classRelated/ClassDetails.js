@@ -330,7 +330,7 @@ export default ClassDetails;
 
 const StyledContainer = styled(Box)`
   min-height: 100vh;
-  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+  background: #FFFDF6;
 `;
 
 const StyledTabList = styled(TabList)`
@@ -343,7 +343,7 @@ const StyledTabList = styled(TabList)`
     border-bottom: 1px solid #e2e8f0;
     
     .MuiTabs-indicator {
-      background: linear-gradient(135deg, #7f56da 0%, #9c6ade 100%);
+      background: linear-gradient(135deg, #0EA5E9 0%, #38BDF8 100%);
       height: 3px;
     }
   }
@@ -358,7 +358,7 @@ const StyledTab = styled(Tab)`
     min-height: 64px;
     
     &.Mui-selected {
-      color: #7f56da;
+      color: #0EA5E9;
     }
     
     .MuiTab-iconWrapper {
@@ -381,11 +381,11 @@ const SectionContainer = styled.div`
 
 const HeaderCard = styled(Card)`
   && {
-    background: linear-gradient(135deg, #7f56da 0%, #9c6ade 100%);
+    background: linear-gradient(135deg, #0EA5E9 0%, #38BDF8 100%);
     color: white;
     border-radius: 16px;
     margin-bottom: 24px;
-    box-shadow: 0 8px 32px rgba(127, 86, 218, 0.2);
+    box-shadow: 0 8px 32px rgba(14, 165, 233, 0.2);
   }
 `;
 
@@ -433,7 +433,7 @@ const StatIcon = styled.div`
     width: 60px;
     height: 60px;
     border-radius: 12px;
-    background: linear-gradient(135deg, #7f56da 0%, #9c6ade 100%);
+    background: linear-gradient(135deg, #0EA5E9 0%, #38BDF8 100%);
     color: white;
     margin-bottom: 16px;
     
@@ -543,7 +543,7 @@ const LoadingSpinner = styled.div`
   width: 40px;
   height: 40px;
   border: 4px solid #e2e8f0;
-  border-top: 4px solid #7f56da;
+  border-top: 4px solid #0EA5E9;
   border-radius: 50%;
   animation: spin 1s linear infinite;
   

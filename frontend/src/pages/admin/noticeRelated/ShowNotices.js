@@ -132,7 +132,7 @@ export default ShowNotices;
 
 const Container = styled.div`
   min-height: 100vh;
-  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+  background: #FFFDF6;
   padding: 24px;
 `;
 
@@ -162,7 +162,7 @@ const HeaderIcon = styled.div`
   width: 60px;
   height: 60px;
   border-radius: 16px;
-  background: linear-gradient(135deg, #7f56da 0%, #9c6ade 100%);
+  background: linear-gradient(135deg, #0EA5E9 0%, #38BDF8 100%);
   color: white;
   
   .MuiSvgIcon-root {
@@ -208,7 +208,7 @@ const StatNumber = styled(Typography)`
   && {
     font-size: 32px;
     font-weight: 700;
-    color: #7f56da;
+    color: #0EA5E9;
     margin-bottom: 4px;
   }
 `;
@@ -286,7 +286,7 @@ const LoadingSpinner = styled.div`
   width: 40px;
   height: 40px;
   border: 4px solid #e2e8f0;
-  border-top: 4px solid #7f56da;
+  border-top: 4px solid #0EA5E9;
   border-radius: 50%;
   animation: spin 1s linear infinite;
   

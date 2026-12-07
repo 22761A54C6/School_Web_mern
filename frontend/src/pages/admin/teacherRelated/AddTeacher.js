@@ -178,7 +178,7 @@ const Container = styled.div`
   align-items: center;
   justify-content: center;
   padding: 24px;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(180deg, #FFFDF6 0%, #E0F2FE 100%);
 `;
 
 const StyledCard = styled(Card)`
@@ -198,7 +198,7 @@ const StyledCard = styled(Card)`
 `;
 
 const HeaderSection = styled.div`
-  background: linear-gradient(135deg, #7f56da 0%, #9c6ade 100%);
+  background: linear-gradient(135deg, #0EA5E9 0%, #38BDF8 100%);
   color: white;
   padding: 32px 24px;
   display: flex;
@@ -270,7 +270,7 @@ const SubjectIconWrapper = styled.div`
   width: 40px;
   height: 40px;
   border-radius: 8px;
-  background: linear-gradient(135deg, #7f56da 0%, #9c6ade 100%);
+  background: linear-gradient(135deg, #0EA5E9 0%, #38BDF8 100%);
   color: white;
   
   .MuiSvgIcon-root {
@@ -316,13 +316,13 @@ const StyledTextField = styled(TextField)`
       
       &:hover {
         .MuiOutlinedInput-notchedOutline {
-          border-color: #7f56da;
+          border-color: #0EA5E9;
         }
       }
       
       &.Mui-focused {
         .MuiOutlinedInput-notchedOutline {
-          border-color: #7f56da;
+          border-color: #0EA5E9;
           border-width: 2px;
         }
       }
@@ -344,7 +344,7 @@ const ButtonContainer = styled.div`
 
 const SubmitButton = styled(Button)`
   && {
-    background: linear-gradient(135deg, #7f56da 0%, #9c6ade 100%);
+    background: linear-gradient(135deg, #0EA5E9 0%, #38BDF8 100%);
     border-radius: 12px;
     padding: 12px 24px;
     font-weight: 600;
@@ -355,7 +355,7 @@ const SubmitButton = styled(Button)`
     &:hover {
       background: linear-gradient(135deg, #6b46c1 0%, #8b5cf6 100%);
       transform: translateY(-2px);
-      box-shadow: 0 8px 16px rgba(127, 86, 218, 0.3);
+      box-shadow: 0 8px 16px rgba(14, 165, 233, 0.3);
     }
     
     &:disabled {

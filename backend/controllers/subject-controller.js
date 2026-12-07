@@ -1,9 +1,11 @@
 const Subject = require('../models/subjectSchema.js');
-const Teacher = require('../models/teacherSchema.js');
-const Student = require('../models/studentSchema.js');
+const { Student, Teacher } = require('../models/userSchema.js');
+const { resolveSchoolObjectId } = require('../utils/schoolHelper.js');
+const { populateClassField } = require('../utils/classHelper.js');
 
 const subjectCreate = async (req, res) => {
     try {
+        const schoolId = await resolveSchoolObjectId(req.body.adminID || req.body.school || req.body.schoolId);
         const subjects = req.body.subjects.map((subject) => ({
             subName: subject.subName,
             subCode: subject.subCode,
@@ -12,7 +14,7 @@ const subjectCreate = async (req, res) => {
 
         const existingSubjectBySubCode = await Subject.findOne({
             'subjects.subCode': subjects[0].subCode,
-            school: req.body.adminID,
+            school: schoolId,
         });
 
         if (existingSubjectBySubCode) {
@@ -21,7 +23,7 @@ const subjectCreate = async (req, res) => {
             const newSubjects = subjects.map((subject) => ({
                 ...subject,
                 sclassName: req.body.sclassName,
-                school: req.body.adminID,
+                school: schoolId,
             }));
 
             const result = await Subject.insertMany(newSubjects);
@@ -34,9 +36,10 @@ const subjectCreate = async (req, res) => {
 
 const allSubjects = async (req, res) => {
     try {
-        let subjects = await Subject.find({ school: req.params.id })
-            .populate("sclassName", "sclassName")
+        const schoolId = await resolveSchoolObjectId(req.params.id);
+        let subjects = await Subject.find({ school: schoolId });
         if (subjects.length > 0) {
+            subjects = await populateClassField(subjects, 'sclassName');
             res.send(subjects)
         } else {
             res.send({ message: "No subjects found" });
@@ -76,8 +79,8 @@ const getSubjectDetail = async (req, res) => {
     try {
         let subject = await Subject.findById(req.params.id);
         if (subject) {
-            subject = await subject.populate("sclassName", "sclassName")
             subject = await subject.populate("teacher", "name")
+            subject = await populateClassField(subject, 'sclassName');
             res.send(subject);
         }
         else {
@@ -118,11 +121,13 @@ const deleteSubject = async (req, res) => {
 
 const deleteSubjects = async (req, res) => {
     try {
-        const deletedSubjects = await Subject.deleteMany({ school: req.params.id });
+        const schoolId = await resolveSchoolObjectId(req.params.id);
+        const subjectsToDelete = await Subject.find({ school: schoolId }, '_id');
+        const deletedSubjects = await Subject.deleteMany({ school: schoolId });
 
         // Set the teachSubject field to null in teachers
         await Teacher.updateMany(
-            { teachSubject: { $in: deletedSubjects.map(subject => subject._id) } },
+            { teachSubject: { $in: subjectsToDelete.map(subject => subject._id) } },
             { $unset: { teachSubject: "" }, $unset: { teachSubject: null } }
         );
 

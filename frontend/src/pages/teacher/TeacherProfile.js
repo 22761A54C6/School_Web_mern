@@ -102,7 +102,7 @@ export default TeacherProfile
 
 const ProfileContainer = styled.div`
   min-height: 100vh;
-  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+  background: #FFFDF6;
   padding: 24px;
 `;
 
@@ -122,9 +122,9 @@ const ProfileAvatar = styled(Avatar)`
   && {
     width: 120px;
     height: 120px;
-    background: linear-gradient(135deg, #7f56da 0%, #9c6ade 100%);
+    background: linear-gradient(135deg, #0EA5E9 0%, #38BDF8 100%);
     font-size: 48px;
-    box-shadow: 0 8px 32px rgba(127, 86, 218, 0.3);
+    box-shadow: 0 8px 32px rgba(14, 165, 233, 0.3);
   }
 `;
 
@@ -141,7 +141,7 @@ const TeacherName = styled.h1`
 
 const TeacherRole = styled.p`
   font-size: 1.1rem;
-  color: #7f56da;
+  color: #0EA5E9;
   font-weight: 600;
   margin: 0;
   text-transform: uppercase;
@@ -155,7 +155,7 @@ const ProfileCard = styled(Card)`
     border-radius: 16px;
     background: white;
     box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
-    border: 1px solid rgba(127, 86, 218, 0.1);
+    border: 1px solid rgba(14, 165, 233, 0.1);
     overflow: hidden;
   }
 `;
@@ -164,7 +164,7 @@ const CardHeader = styled(CardContent)`
   && {
     padding: 32px 32px 24px;
     text-align: center;
-    background: linear-gradient(135deg, #7f56da 0%, #9c6ade 100%);
+    background: linear-gradient(135deg, #0EA5E9 0%, #38BDF8 100%);
     color: white;
     
     .MuiTypography-h5 {
@@ -207,7 +207,7 @@ const DetailIcon = styled.div`
   width: 48px;
   height: 48px;
   border-radius: 12px;
-  background: linear-gradient(135deg, #7f56da 0%, #9c6ade 100%);
+  background: linear-gradient(135deg, #0EA5E9 0%, #38BDF8 100%);
   color: white;
   flex-shrink: 0;
   
@@ -244,7 +244,7 @@ const DetailValue = styled(Typography)`
 
 const ClassChip = styled(Chip)`
   && {
-    background: linear-gradient(135deg, #7f56da 0%, #9c6ade 100%);
+    background: linear-gradient(135deg, #0EA5E9 0%, #38BDF8 100%);
     color: white;
     font-weight: 600;
     height: 24px;
@@ -253,7 +253,7 @@ const ClassChip = styled(Chip)`
 
 const SubjectChip = styled(Chip)`
   && {
-    background: linear-gradient(135deg, #9c6ade 0%, #b794f4 100%);
+    background: linear-gradient(135deg, #38BDF8 0%, #BAE6FD 100%);
     color: white;
     font-weight: 600;
     height: 24px;

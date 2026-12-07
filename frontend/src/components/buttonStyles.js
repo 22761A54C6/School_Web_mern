@@ -1,193 +1,128 @@
 import styled from 'styled-components';
 import { Button } from '@mui/material';
 
+const baseButton = `
+  color: white;
+  border-radius: 14px;
+  font-family: 'Nunito', sans-serif;
+  font-weight: 800;
+  text-transform: none;
+  padding: 10px 20px;
+  transition: all 0.2s ease;
+  &:hover {
+    transform: translateY(-2px);
+  }
+  &:active {
+    transform: translateY(0);
+  }
+`;
+
 export const RedButton = styled(Button)`
   && {
-    background: linear-gradient(135deg, #ff4757 0%, #ff3742 100%);
-    color: white;
+    ${baseButton}
+    background: #FF6B6B;
     margin-left: 4px;
-    border-radius: 8px;
-    font-weight: 600;
-    text-transform: none;
-    padding: 10px 20px;
-    box-shadow: 0 2px 8px rgba(255, 71, 87, 0.3);
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 4px 0 #E11D48;
     &:hover {
-      background: linear-gradient(135deg, #ff3742 0%, #ff2e3a 100%);
-      box-shadow: 0 4px 16px rgba(255, 71, 87, 0.4);
-      transform: translateY(-1px);
-    }
-    &:active {
-      transform: translateY(0);
+      background: #F43F5E;
+      box-shadow: 0 5px 0 #BE123C;
     }
   }
 `;
 
 export const BlackButton = styled(Button)`
   && {
-    background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
-    color: white;
+    ${baseButton}
+    background: #1E293B;
     margin-left: 4px;
-    border-radius: 8px;
-    font-weight: 600;
-    text-transform: none;
-    padding: 10px 20px;
-    box-shadow: 0 2px 8px rgba(44, 62, 80, 0.3);
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 4px 0 #0F172A;
     &:hover {
-      background: linear-gradient(135deg, #34495e 0%, #2c3e50 100%);
-      box-shadow: 0 4px 16px rgba(44, 62, 80, 0.4);
-      transform: translateY(-1px);
-    }
-    &:active {
-      transform: translateY(0);
+      background: #334155;
+      box-shadow: 0 5px 0 #0F172A;
     }
   }
 `;
 
 export const DarkRedButton = styled(Button)`
   && {
-    background: linear-gradient(135deg, #c0392b 0%, #e74c3c 100%);
-    color: white;
-    border-radius: 8px;
-    font-weight: 600;
-    text-transform: none;
-    padding: 10px 20px;
-    box-shadow: 0 2px 8px rgba(231, 76, 60, 0.3);
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    ${baseButton}
+    background: #EF4444;
+    box-shadow: 0 4px 0 #B91C1C;
     &:hover {
-      background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
-      box-shadow: 0 4px 16px rgba(231, 76, 60, 0.4);
-      transform: translateY(-1px);
-    }
-    &:active {
-      transform: translateY(0);
+      background: #DC2626;
+      box-shadow: 0 5px 0 #991B1B;
     }
   }
 `;
 
 export const BlueButton = styled(Button)`
   && {
-    background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
-    color: white;
-    border-radius: 8px;
-    font-weight: 600;
-    text-transform: none;
-    padding: 10px 20px;
-    box-shadow: 0 2px 8px rgba(52, 152, 219, 0.3);
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    ${baseButton}
+    background: #0EA5E9;
+    box-shadow: 0 4px 0 #0284C7;
     &:hover {
-      background: linear-gradient(135deg, #2980b9 0%, #3498db 100%);
-      box-shadow: 0 4px 16px rgba(52, 152, 219, 0.4);
-      transform: translateY(-1px);
-    }
-    &:active {
-      transform: translateY(0);
+      background: #0284C7;
+      box-shadow: 0 5px 0 #0369A1;
     }
   }
 `;
 
 export const PurpleButton = styled(Button)`
   && {
-    background: linear-gradient(135deg, #9b59b6 0%, #8e44ad 100%);
-    color: white;
-    border-radius: 8px;
-    font-weight: 600;
-    text-transform: none;
-    padding: 10px 20px;
-    box-shadow: 0 2px 8px rgba(155, 89, 182, 0.3);
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    ${baseButton}
+    background: #4F46E5;
+    box-shadow: 0 4px 0 #3730A3;
     &:hover {
-      background: linear-gradient(135deg, #8e44ad 0%, #9b59b6 100%);
-      box-shadow: 0 4px 16px rgba(155, 89, 182, 0.4);
-      transform: translateY(-1px);
-    }
-    &:active {
-      transform: translateY(0);
+      background: #4338CA;
+      box-shadow: 0 5px 0 #312E81;
     }
   }
 `;
 
 export const LightPurpleButton = styled(Button)`
   && {
-    background: linear-gradient(135deg, #7f56da 0%, #6d35a7 100%);
-    color: white;
-    border-radius: 8px;
-    font-weight: 600;
-    text-transform: none;
-    padding: 10px 20px;
-    box-shadow: 0 2px 8px rgba(127, 86, 218, 0.3);
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    ${baseButton}
+    background: #0EA5E9;
+    box-shadow: 0 4px 0 #0284C7;
     &:hover {
-      background: linear-gradient(135deg, #6d35a7 0%, #7f56da 100%);
-      box-shadow: 0 4px 16px rgba(127, 86, 218, 0.4);
-      transform: translateY(-1px);
-    }
-    &:active {
-      transform: translateY(0);
+      background: #0284C7;
+      box-shadow: 0 5px 0 #0369A1;
     }
   }
 `;
 
 export const GreenButton = styled(Button)`
   && {
-    background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%);
-    color: white;
-    border-radius: 8px;
-    font-weight: 600;
-    text-transform: none;
-    padding: 10px 20px;
-    box-shadow: 0 2px 8px rgba(39, 174, 96, 0.3);
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    ${baseButton}
+    background: #10B981;
+    box-shadow: 0 4px 0 #059669;
     &:hover {
-      background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);
-      box-shadow: 0 4px 16px rgba(39, 174, 96, 0.4);
-      transform: translateY(-1px);
-    }
-    &:active {
-      transform: translateY(0);
+      background: #059669;
+      box-shadow: 0 5px 0 #047857;
     }
   }
 `;
 
 export const BrownButton = styled(Button)`
   && {
-    background: linear-gradient(135deg, #d35400 0%, #e67e22 100%);
-    color: white;
-    border-radius: 8px;
-    font-weight: 600;
-    text-transform: none;
-    padding: 10px 20px;
-    box-shadow: 0 2px 8px rgba(211, 84, 0, 0.3);
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    ${baseButton}
+    background: #F59E0B;
+    box-shadow: 0 4px 0 #D97706;
     &:hover {
-      background: linear-gradient(135deg, #e67e22 0%, #d35400 100%);
-      box-shadow: 0 4px 16px rgba(211, 84, 0, 0.4);
-      transform: translateY(-1px);
-    }
-    &:active {
-      transform: translateY(0);
+      background: #D97706;
+      box-shadow: 0 5px 0 #B45309;
     }
   }
 `;
 
 export const IndigoButton = styled(Button)`
   && {
-    background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
-    color: white;
-    border-radius: 8px;
-    font-weight: 600;
-    text-transform: none;
-    padding: 10px 20px;
-    box-shadow: 0 2px 8px rgba(99, 102, 241, 0.3);
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    ${baseButton}
+    background: #4F46E5;
+    box-shadow: 0 4px 0 #3730A3;
     &:hover {
-      background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%);
-      box-shadow: 0 4px 16px rgba(99, 102, 241, 0.4);
-      transform: translateY(-1px);
-    }
-    &:active {
-      transform: translateY(0);
+      background: #4338CA;
+      box-shadow: 0 5px 0 #312E81;
     }
   }
 `;

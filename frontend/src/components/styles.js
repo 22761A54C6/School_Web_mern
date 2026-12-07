@@ -7,24 +7,24 @@ import {
     AppBar as MuiAppBar,
 } from "@mui/material";
 
-const drawerWidth = 240
+const drawerWidth = 248;
 
 export const StyledTableCell = styled(TableCell)(({ theme }) => ({
     [`&.${tableCellClasses.head}`]: {
-        backgroundColor: '#550080',
+        backgroundColor: '#0284C7',
         color: theme.palette.common.white,
-        fontWeight: 700,
-        fontSize: '14px',
-        borderBottom: '2px solid #7f56da',
+        fontWeight: 800,
+        fontSize: '13px',
+        borderBottom: '2px solid #0369A1',
         textTransform: 'uppercase',
-        letterSpacing: '0.5px',
+        letterSpacing: '0.6px',
     },
     [`&.${tableCellClasses.body}`]: {
         fontSize: 14,
-        color: '#2c3e50',
-        borderBottom: '1px solid #e9ecef',
-        padding: '16px 8px',
-        fontWeight: 500,
+        color: '#1E293B',
+        borderBottom: '1px solid #E2E8F0',
+        padding: '16px 12px',
+        fontWeight: 600,
     },
     '&:first-of-type': {
         borderLeft: 'none',
@@ -34,18 +34,17 @@ export const StyledTableCell = styled(TableCell)(({ theme }) => ({
     },
 }));
 
-export const StyledTableRow = styled(TableRow)(({ theme }) => ({
+export const StyledTableRow = styled(TableRow)(() => ({
     '&:nth-of-type(odd)': {
-        backgroundColor: 'rgba(127, 86, 218, 0.02)',
+        backgroundColor: '#F8FAFC',
     },
     '&:nth-of-type(even)': {
-        backgroundColor: 'rgba(255, 255, 255, 0.8)',
+        backgroundColor: '#FFFFFF',
     },
     '&:hover': {
-        backgroundColor: 'rgba(127, 86, 218, 0.08)',
+        backgroundColor: '#E0F2FE',
         transition: 'background-color 0.2s ease',
     },
-    // hide last border
     '&:last-child td, &:last-child th': {
         border: 0,
     },
@@ -58,8 +57,10 @@ export const AppBar = styled(MuiAppBar, {
     shouldForwardProp: (prop) => prop !== 'open',
 })(({ theme, open }) => ({
     zIndex: theme.zIndex.drawer + 1,
-    background: 'linear-gradient(135deg, #7f56da 0%, #6d35a7 100%)',
-    boxShadow: '0 4px 20px rgba(127, 86, 218, 0.2)',
+    backgroundColor: '#FFFFFF',
+    color: '#1E293B',
+    borderBottom: '2px solid #E2E8F0',
+    boxShadow: '0 4px 16px rgba(15, 23, 42, 0.04)',
     transition: theme.transitions.create(['width', 'margin'], {
         easing: theme.transitions.easing.sharp,
         duration: theme.transitions.duration.leavingScreen,
@@ -80,9 +81,9 @@ export const Drawer = styled(MuiDrawer, { shouldForwardProp: (prop) => prop !== 
             position: 'relative',
             whiteSpace: 'nowrap',
             width: drawerWidth,
-            background: 'linear-gradient(180deg, #ffffff 0%, #f8f9fa 100%)',
-            borderRight: '1px solid rgba(127, 86, 218, 0.1)',
-            boxShadow: '2px 0 8px rgba(127, 86, 218, 0.1)',
+            backgroundColor: '#FFFFFF',
+            borderRight: '2px solid #E2E8F0',
+            boxShadow: 'none',
             transition: theme.transitions.create('width', {
                 easing: theme.transitions.easing.sharp,
                 duration: theme.transitions.duration.enteringScreen,

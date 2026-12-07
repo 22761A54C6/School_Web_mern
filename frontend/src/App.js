@@ -1,6 +1,9 @@
-import React from 'react'
+import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom";
 import { useSelector } from 'react-redux';
+import { ThemeProvider } from '@mui/material/styles';
+import CssBaseline from '@mui/material/CssBaseline';
+import kidsTheme from './theme/kidsTheme';
 import Homepage from './pages/Homepage';
 import AdminDashboard from './pages/admin/AdminDashboard';
 import StudentDashboard from './pages/student/StudentDashboard';
@@ -13,41 +16,31 @@ const App = () => {
   const { currentRole } = useSelector(state => state.user);
 
   return (
-    <Router>
-      {currentRole === null &&
-        <Routes>
-          <Route path="/" element={<Homepage />} />
-          <Route path="/choose" element={<ChooseUser visitor="normal" />} />
-          <Route path="/chooseasguest" element={<ChooseUser visitor="guest" />} />
+    <ThemeProvider theme={kidsTheme}>
+      <CssBaseline />
+      <Router>
+        {currentRole === null &&
+          <Routes>
+            <Route path="/" element={<Homepage />} />
+            <Route path="/login" element={<LoginPage defaultRole="Student" />} />
+            <Route path="/choose" element={<LoginPage defaultRole="Student" />} />
+            <Route path="/chooseasguest" element={<ChooseUser visitor="guest" />} />
 
-          <Route path="/Adminlogin" element={<LoginPage role="Admin" />} />
-          <Route path="/Studentlogin" element={<LoginPage role="Student" />} />
-          <Route path="/Teacherlogin" element={<LoginPage role="Teacher" />} />
+            <Route path="/Adminlogin" element={<LoginPage defaultRole="Admin" />} />
+            <Route path="/Studentlogin" element={<LoginPage defaultRole="Student" />} />
+            <Route path="/Teacherlogin" element={<LoginPage defaultRole="Teacher" />} />
 
-          <Route path="/Adminregister" element={<AdminRegisterPage />} />
+            <Route path="/Adminregister" element={<AdminRegisterPage />} />
 
-          <Route path='*' element={<Navigate to="/" />} />
-        </Routes>}
+            <Route path='*' element={<Navigate to="/" />} />
+          </Routes>}
 
-      {currentRole === "Admin" &&
-        <>
-          <AdminDashboard />
-        </>
-      }
+        {currentRole === "Admin" && <AdminDashboard />}
+        {currentRole === "Student" && <StudentDashboard />}
+        {currentRole === "Teacher" && <TeacherDashboard />}
+      </Router>
+    </ThemeProvider>
+  );
+};
 
-      {currentRole === "Student" &&
-        <>
-          <StudentDashboard />
-        </>
-      }
-
-      {currentRole === "Teacher" &&
-        <>
-          <TeacherDashboard />
-        </>
-      }
-    </Router>
-  )
-}
-
-export default App
+export default App;

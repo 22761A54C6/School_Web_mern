@@ -61,10 +61,10 @@ export const DesktopSpeedDial = ({ actions, row }) => {
                     onClick={() => action.action(row)}
                     sx={{
                         '& .MuiSpeedDialAction-fab': {
-                            backgroundColor: '#7f56da',
+                            backgroundColor: '#0EA5E9',
                             color: 'white',
                             '&:hover': {
-                                backgroundColor: '#6d35a7',
+                                backgroundColor: '#0284C7',
                                 transform: 'scale(1.1)',
                             },
                         },
@@ -99,7 +99,7 @@ const ActionMenuContainer = styled.div`
   background: rgba(255, 255, 255, 0.95);
   border-radius: 12px;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
-  border: 1px solid rgba(127, 86, 218, 0.1);
+  border: 1px solid rgba(14, 165, 233, 0.1);
   backdrop-filter: blur(10px);
 `;
 
@@ -108,7 +108,7 @@ const ActionButton = styled.button`
   align-items: center;
   gap: 8px;
   padding: 8px 12px;
-  background: linear-gradient(135deg, #7f56da 0%, #6d35a7 100%);
+  background: linear-gradient(135deg, #0EA5E9 0%, #0284C7 100%);
   color: white;
   border: none;
   border-radius: 8px;
@@ -116,12 +116,12 @@ const ActionButton = styled.button`
   font-weight: 600;
   cursor: pointer;
   transition: all 0.3s ease;
-  box-shadow: 0 2px 8px rgba(127, 86, 218, 0.2);
+  box-shadow: 0 2px 8px rgba(14, 165, 233, 0.2);
   
   &:hover {
-    background: linear-gradient(135deg, #6d35a7 0%, #550080 100%);
+    background: linear-gradient(135deg, #0284C7 0%, #0F172A 100%);
     transform: translateY(-1px);
-    box-shadow: 0 4px 12px rgba(127, 86, 218, 0.3);
+    box-shadow: 0 4px 12px rgba(14, 165, 233, 0.3);
   }
   
   &:active {
@@ -140,14 +140,14 @@ const ActionText = styled.span`
 
 const StyledSpeedDial = styled(SpeedDial)`
   .MuiSpeedDial-fab {
-    background: linear-gradient(135deg, #7f56da 0%, #6d35a7 100%);
+    background: linear-gradient(135deg, #0EA5E9 0%, #0284C7 100%);
     color: white;
-    box-shadow: 0 4px 16px rgba(127, 86, 218, 0.3);
+    box-shadow: 0 4px 16px rgba(14, 165, 233, 0.3);
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     
     &:hover {
-      background: linear-gradient(135deg, #6d35a7 0%, #550080 100%);
-      box-shadow: 0 6px 20px rgba(127, 86, 218, 0.4);
+      background: linear-gradient(135deg, #0284C7 0%, #0F172A 100%);
+      box-shadow: 0 6px 20px rgba(14, 165, 233, 0.4);
       transform: scale(1.05);
     }
     
@@ -162,11 +162,11 @@ const StyledSpeedDial = styled(SpeedDial)`
   
   .MuiSpeedDialAction-staticTooltip {
     background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
-    color: #550080;
+    color: #0F172A;
     font-weight: 600;
     border-radius: 8px;
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
-    border: 1px solid rgba(127, 86, 218, 0.1);
+    border: 1px solid rgba(14, 165, 233, 0.1);
   }
 `;
 

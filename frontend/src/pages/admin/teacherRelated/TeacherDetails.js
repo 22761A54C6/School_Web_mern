@@ -134,7 +134,7 @@ export default TeacherDetails;
 const PageContainer = styled.div`
   padding: 24px;
   min-height: 100vh;
-  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+  background: #FFFDF6;
 `;
 
 const HeaderSection = styled.div`
@@ -172,7 +172,7 @@ const HeaderIcon = styled.div`
   width: 60px;
   height: 60px;
   border-radius: 16px;
-  background: linear-gradient(135deg, #7f56da 0%, #9c6ade 100%);
+  background: linear-gradient(135deg, #0EA5E9 0%, #38BDF8 100%);
   color: white;
   
   .MuiSvgIcon-root {
@@ -238,7 +238,7 @@ const TeacherAvatar = styled(Avatar)`
   && {
     width: 80px;
     height: 80px;
-    background: linear-gradient(135deg, #7f56da 0%, #9c6ade 100%);
+    background: linear-gradient(135deg, #0EA5E9 0%, #38BDF8 100%);
     font-size: 40px;
   }
 `;
@@ -256,7 +256,7 @@ const TeacherName = styled(Typography)`
 
 const TeacherRole = styled(Chip)`
   && {
-    background: linear-gradient(135deg, #7f56da 0%, #9c6ade 100%);
+    background: linear-gradient(135deg, #0EA5E9 0%, #38BDF8 100%);
     color: white;
     font-weight: 600;
     padding: 4px 12px;
@@ -298,7 +298,7 @@ const DetailIcon = styled.div`
   width: 48px;
   height: 48px;
   border-radius: 12px;
-  background: linear-gradient(135deg, #7f56da 0%, #9c6ade 100%);
+  background: linear-gradient(135deg, #0EA5E9 0%, #38BDF8 100%);
   color: white;
   
   .MuiSvgIcon-root {
