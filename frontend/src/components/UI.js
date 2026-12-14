@@ -12,7 +12,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { COLORS, ROLE_THEME } from '../theme';
 
-export const AppHeader = ({ schoolName, role, userName, onLogout }) => {
+export const AppHeader = ({ schoolName, role, onLogout }) => {
   const theme = ROLE_THEME[role] || ROLE_THEME.Student;
   return (
     <View style={styles.header}>

@@ -125,14 +125,6 @@ const styles = StyleSheet.create({
     height: 48,
     borderRadius: 14,
   },
-  brandIcon: {
-    width: 44,
-    height: 44,
-    borderRadius: 14,
-    backgroundColor: COLORS.sky,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   brandName: { fontSize: 20, fontWeight: '800', color: COLORS.ink },
   brandSub: { fontSize: 11, fontWeight: '700', color: COLORS.skyDark },
   signInChip: {

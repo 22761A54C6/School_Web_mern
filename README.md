@@ -1,56 +1,38 @@
-## 📽 Project : School Management System
+# School Management System
 
-Here’s a quick demo of my full-stack MERN School Management project 👇
+Full-stack School Management application powered by **Spring Boot (Gradle, Java 21)**, **MongoDB Atlas**, and **React Native (Expo)**.
 
-🔗 [Watch Demo Video on Google Drive](https://drive.google.com/file/d/1E_oEiAwimvyZq4X4wIfZWEaAgnqBD29e/view?usp=sharing)
+## Tech Stack
+- **Backend**: Java 21, Spring Boot, Gradle Wrapper (`gradlew`), Spring Data MongoDB, BCrypt (`spring-security-crypto`)
+- **Frontend**: React Native (Expo SDK 58), React Native Web, AsyncStorage, Axios
+- **Database**: MongoDB (`school_management` database with UUID string IDs across `schools`, `users`, `subjects`, `notices`, `complains`)
 
-**🛠 Tech Stack**: React.js · Node.js · Express.js · MongoDB  
-**👤 Roles**: Student · Teacher · Admin  
-**📌 Key Features**:
-- Secure Login for All Roles
-- Student Management
-- Attendance Tracking
-- Academic Tracking
-- Reports
-- Quick Notices 
+## Getting Started
 
----
+### 1. Configure Backend (`backend/.env`)
+Create `backend/.env`:
+```env
+PORT=5000
+MONGODB_URI=your_mongodb_connection_string
+```
 
-## 🚀 Getting Started
-
-Follow the steps below to set up and run the project locally.
-
-**Intsall packages using this commands:**
-- npm init -y
-- npm install express mongoose dotenv cors jsonwebtoken bcryptjs
-- npx create-react-app .
-- npm install axios react-router-dom
-- npm install -g nodemon
-
-**Create mongodb atlas*:*
-- get mongodb_uri
-make sure uri should keep in .env flie in backend to storage the date.
-**Example:**
-- PORT=3000
-- MONGO_URI="your_mongodb_connection_string or YOUR_MONGODB_URI"
-
- 
- ---
-**1.Open Main Directory:**
-```bash
--cd MERN-School-Management-System
-
-🔧 2. Frontend Setup:
-
-cd frontend
-npm start
-
-
-🔧 Start Backend Server
-
+Run the Spring Boot server:
+```powershell
 cd backend
-npm start
+.\gradlew.bat bootRun
+```
 
+### 2. Run React Native Frontend (`frontend/`)
+Configure `frontend/.env` (`EXPO_PUBLIC_API_URL=http://localhost:5000`, or your LAN IP when testing on a physical phone), then run:
+```powershell
+cd frontend
+npm install
+npx expo start --web
+```
 
-
-
+### 3. Build Android `.apk` via Expo EAS
+```powershell
+cd frontend
+npx eas-cli login
+npx eas-cli build -p android --profile preview
+```
