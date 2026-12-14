@@ -1,18 +1,17 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { ScrollView, View, Text, TouchableOpacity, StyleSheet, RefreshControl } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import api from '../../api/client';
 import { useAuth } from '../../context/AuthContext';
 import { COLORS } from '../../theme';
 import {
-  AppHeader,
-  BottomTabs,
   InputField,
   NoticeBoard,
+  PortalShell,
   PrimaryButton,
   SelectDropdown,
   StatCard,
+  useResponsive,
 } from '../../components/UI';
 import ProfileScreen from '../shared/ProfileScreen';
 
@@ -26,6 +25,7 @@ const TABS = [
 
 const AdminPortal = () => {
   const { currentUser, logout } = useAuth();
+  const { isDesktop } = useResponsive();
   const [activeTab, setActiveTab] = useState('home');
   const [refreshing, setRefreshing] = useState(false);
 
@@ -253,13 +253,18 @@ const AdminPortal = () => {
   const freeSubjectOptions = freeSubjects.map((s) => ({ label: s.subName, value: s._id }));
 
   return (
-    <SafeAreaView style={styles.safe}>
-      <AppHeader schoolName={schoolName} role="Admin" userName={currentUser?.name} onLogout={logout} />
-
-      <View style={styles.body}>
+    <PortalShell
+      schoolName={schoolName}
+      role="Admin"
+      userName={currentUser?.name}
+      tabs={TABS}
+      activeTab={activeTab}
+      onChangeTab={setActiveTab}
+      onLogout={logout}
+    >
         {activeTab === 'home' && (
           <ScrollView
-            contentContainerStyle={styles.content}
+            contentContainerStyle={[styles.content, isDesktop && styles.contentDesktop]}
             refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
           >
             <View style={[styles.hero, { backgroundColor: COLORS.indigoSoft, borderColor: '#C7D2FE' }]}>
@@ -291,40 +296,44 @@ const AdminPortal = () => {
         )}
 
         {activeTab === 'classes' && (
-          <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+          <ScrollView contentContainerStyle={[styles.content, isDesktop && styles.contentDesktop]} keyboardShouldPersistTaps="handled">
             <Text style={styles.pageTitle}>Classes Management</Text>
-            <View style={styles.formCard}>
-              <InputField
-                label="Add a New Class"
-                value={newClassName}
-                onChangeText={setNewClassName}
-                placeholder="e.g. Class 1"
-              />
-              {classMsg ? <Text style={styles.infoMsg}>{classMsg}</Text> : null}
-              <PrimaryButton title="Add Class" color={COLORS.indigo} darkColor={COLORS.indigoDark} onPress={handleAddClass} />
-            </View>
+            <View style={isDesktop ? styles.desktopSplit : null}>
+              <View style={[styles.formCard, isDesktop && styles.desktopLeftCol]}>
+                <InputField
+                  label="Add a New Class"
+                  value={newClassName}
+                  onChangeText={setNewClassName}
+                  placeholder="e.g. Class 1"
+                />
+                {classMsg ? <Text style={styles.infoMsg}>{classMsg}</Text> : null}
+                <PrimaryButton title="Add Class" color={COLORS.indigo} darkColor={COLORS.indigoDark} onPress={handleAddClass} />
+              </View>
 
-            {classes.length === 0 ? (
-              <View style={styles.emptyCard}><Text style={styles.emptyText}>No classes yet.</Text></View>
-            ) : (
-              classes.map((cls) => (
-                <View key={cls._id} style={styles.listCard}>
-                  <View style={[styles.iconPill, { backgroundColor: COLORS.skySoft }]}>
-                    <Ionicons name="easel" size={18} color={COLORS.skyDark} />
-                  </View>
-                  <Text style={[styles.itemTitle, { flex: 1 }]}>{cls.sclassName}</Text>
-                  <TouchableOpacity onPress={() => handleDeleteClass(cls._id)} style={styles.deleteBtn}>
-                    <Ionicons name="trash-outline" size={18} color={COLORS.coralDark} />
-                  </TouchableOpacity>
-                </View>
-              ))
-            )}
+              <View style={isDesktop ? styles.desktopRightCol : null}>
+                {classes.length === 0 ? (
+                  <View style={styles.emptyCard}><Text style={styles.emptyText}>No classes yet.</Text></View>
+                ) : (
+                  classes.map((cls) => (
+                    <View key={cls._id} style={styles.listCard}>
+                      <View style={[styles.iconPill, { backgroundColor: COLORS.skySoft }]}>
+                        <Ionicons name="easel" size={18} color={COLORS.skyDark} />
+                      </View>
+                      <Text style={[styles.itemTitle, { flex: 1 }]}>{cls.sclassName}</Text>
+                      <TouchableOpacity onPress={() => handleDeleteClass(cls._id)} style={styles.deleteBtn}>
+                        <Ionicons name="trash-outline" size={18} color={COLORS.coralDark} />
+                      </TouchableOpacity>
+                    </View>
+                  ))
+                )}
+              </View>
+            </View>
           </ScrollView>
         )}
 
         {activeTab === 'people' && (
-          <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-            <View style={styles.segRow}>
+          <ScrollView contentContainerStyle={[styles.content, isDesktop && styles.contentDesktop]} keyboardShouldPersistTaps="handled">
+            <View style={[styles.segRow, isDesktop && { maxWidth: 480 }]}>
               {['students', 'teachers', 'subjects'].map((key) => {
                 const active = peopleSection === key;
                 return (
@@ -342,8 +351,8 @@ const AdminPortal = () => {
             </View>
 
             {peopleSection === 'students' && (
-              <>
-                <View style={styles.formCard}>
+              <View style={isDesktop ? styles.desktopSplit : null}>
+                <View style={[styles.formCard, isDesktop && styles.desktopLeftCol]}>
                   <Text style={styles.cardHeading}>Add Student</Text>
                   <InputField label="Full Name" value={stuName} onChangeText={setStuName} placeholder="Student name" />
                   <InputField label="Roll Number" value={stuRoll} onChangeText={setStuRoll} placeholder="e.g. 101" keyboardType="numeric" />
@@ -352,23 +361,29 @@ const AdminPortal = () => {
                   {stuMsg ? <Text style={styles.infoMsg}>{stuMsg}</Text> : null}
                   <PrimaryButton title="Register Student" color={COLORS.sky} darkColor={COLORS.skyDark} onPress={handleAddStudent} />
                 </View>
-                {students.map((s) => (
-                  <View key={s._id} style={styles.listCard}>
-                    <View style={{ flex: 1 }}>
-                      <Text style={styles.itemTitle}>{s.name} (Roll #{s.rollNum})</Text>
-                      <Text style={styles.itemSub}>Class: {s.sclassName?.sclassName || 'N/A'}</Text>
-                    </View>
-                    <TouchableOpacity onPress={() => handleDeleteStudent(s._id)} style={styles.deleteBtn}>
-                      <Ionicons name="trash-outline" size={18} color={COLORS.coralDark} />
-                    </TouchableOpacity>
-                  </View>
-                ))}
-              </>
+                <View style={isDesktop ? styles.desktopRightCol : null}>
+                  {students.length === 0 ? (
+                    <View style={styles.emptyCard}><Text style={styles.emptyText}>No students registered yet.</Text></View>
+                  ) : (
+                    students.map((s) => (
+                      <View key={s._id} style={styles.listCard}>
+                        <View style={{ flex: 1 }}>
+                          <Text style={styles.itemTitle}>{s.name} (Roll #{s.rollNum})</Text>
+                          <Text style={styles.itemSub}>Class: {s.sclassName?.sclassName || 'N/A'}</Text>
+                        </View>
+                        <TouchableOpacity onPress={() => handleDeleteStudent(s._id)} style={styles.deleteBtn}>
+                          <Ionicons name="trash-outline" size={18} color={COLORS.coralDark} />
+                        </TouchableOpacity>
+                      </View>
+                    ))
+                  )}
+                </View>
+              </View>
             )}
 
             {peopleSection === 'teachers' && (
-              <>
-                <View style={styles.formCard}>
+              <View style={isDesktop ? styles.desktopSplit : null}>
+                <View style={[styles.formCard, isDesktop && styles.desktopLeftCol]}>
                   <Text style={styles.cardHeading}>Add Teacher</Text>
                   <InputField label="Full Name" value={teaName} onChangeText={setTeaName} placeholder="Teacher name" />
                   <InputField label="Email" value={teaEmail} onChangeText={setTeaEmail} placeholder="teacher@school.com" keyboardType="email-address" />
@@ -378,25 +393,31 @@ const AdminPortal = () => {
                   {teaMsg ? <Text style={styles.infoMsg}>{teaMsg}</Text> : null}
                   <PrimaryButton title="Register Teacher" color={COLORS.mint} darkColor={COLORS.mintDark} onPress={handleAddTeacher} />
                 </View>
-                {teachers.map((t) => (
-                  <View key={t._id} style={styles.listCard}>
-                    <View style={{ flex: 1 }}>
-                      <Text style={styles.itemTitle}>{t.name}</Text>
-                      <Text style={styles.itemSub}>
-                        {t.email} • {t.teachSclass?.sclassName || 'Class'} ({t.teachSubject?.subName || 'No subject'})
-                      </Text>
-                    </View>
-                    <TouchableOpacity onPress={() => handleDeleteTeacher(t._id)} style={styles.deleteBtn}>
-                      <Ionicons name="trash-outline" size={18} color={COLORS.coralDark} />
-                    </TouchableOpacity>
-                  </View>
-                ))}
-              </>
+                <View style={isDesktop ? styles.desktopRightCol : null}>
+                  {teachers.length === 0 ? (
+                    <View style={styles.emptyCard}><Text style={styles.emptyText}>No teachers registered yet.</Text></View>
+                  ) : (
+                    teachers.map((t) => (
+                      <View key={t._id} style={styles.listCard}>
+                        <View style={{ flex: 1 }}>
+                          <Text style={styles.itemTitle}>{t.name}</Text>
+                          <Text style={styles.itemSub}>
+                            {t.email} • {t.teachSclass?.sclassName || 'Class'} ({t.teachSubject?.subName || 'No subject'})
+                          </Text>
+                        </View>
+                        <TouchableOpacity onPress={() => handleDeleteTeacher(t._id)} style={styles.deleteBtn}>
+                          <Ionicons name="trash-outline" size={18} color={COLORS.coralDark} />
+                        </TouchableOpacity>
+                      </View>
+                    ))
+                  )}
+                </View>
+              </View>
             )}
 
             {peopleSection === 'subjects' && (
-              <>
-                <View style={styles.formCard}>
+              <View style={isDesktop ? styles.desktopSplit : null}>
+                <View style={[styles.formCard, isDesktop && styles.desktopLeftCol]}>
                   <Text style={styles.cardHeading}>Add Subject</Text>
                   <SelectDropdown label="Class" placeholder="Select class" options={classOptions} selectedValue={subClass} onSelect={setSubClass} />
                   <InputField label="Subject Name" value={subName} onChangeText={setSubName} placeholder="e.g. Mathematics" />
@@ -405,27 +426,33 @@ const AdminPortal = () => {
                   {subMsg ? <Text style={styles.infoMsg}>{subMsg}</Text> : null}
                   <PrimaryButton title="Add Subject" color={COLORS.sunny} darkColor={COLORS.sunnyDark} onPress={handleAddSubject} />
                 </View>
-                {subjects.map((sub) => (
-                  <View key={sub._id} style={styles.listCard}>
-                    <View style={{ flex: 1 }}>
-                      <Text style={styles.itemTitle}>{sub.subName} ({sub.subCode})</Text>
-                      <Text style={styles.itemSub}>
-                        Class: {sub.sclassName?.sclassName || 'N/A'} • {sub.sessions} sessions
-                      </Text>
-                    </View>
-                    <TouchableOpacity onPress={() => handleDeleteSubject(sub._id)} style={styles.deleteBtn}>
-                      <Ionicons name="trash-outline" size={18} color={COLORS.coralDark} />
-                    </TouchableOpacity>
-                  </View>
-                ))}
-              </>
+                <View style={isDesktop ? styles.desktopRightCol : null}>
+                  {subjects.length === 0 ? (
+                    <View style={styles.emptyCard}><Text style={styles.emptyText}>No subjects added yet.</Text></View>
+                  ) : (
+                    subjects.map((sub) => (
+                      <View key={sub._id} style={styles.listCard}>
+                        <View style={{ flex: 1 }}>
+                          <Text style={styles.itemTitle}>{sub.subName} ({sub.subCode})</Text>
+                          <Text style={styles.itemSub}>
+                            Class: {sub.sclassName?.sclassName || 'N/A'} • {sub.sessions} sessions
+                          </Text>
+                        </View>
+                        <TouchableOpacity onPress={() => handleDeleteSubject(sub._id)} style={styles.deleteBtn}>
+                          <Ionicons name="trash-outline" size={18} color={COLORS.coralDark} />
+                        </TouchableOpacity>
+                      </View>
+                    ))
+                  )}
+                </View>
+              </View>
             )}
           </ScrollView>
         )}
 
         {activeTab === 'notices' && (
-          <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-            <View style={styles.segRow}>
+          <ScrollView contentContainerStyle={[styles.content, isDesktop && styles.contentDesktop]} keyboardShouldPersistTaps="handled">
+            <View style={[styles.segRow, isDesktop && { maxWidth: 420 }]}>
               {['notices', 'complains'].map((key) => {
                 const active = noticeSection === key;
                 return (
@@ -443,26 +470,32 @@ const AdminPortal = () => {
             </View>
 
             {noticeSection === 'notices' ? (
-              <>
-                <View style={styles.formCard}>
+              <View style={isDesktop ? styles.desktopSplit : null}>
+                <View style={[styles.formCard, isDesktop && styles.desktopLeftCol]}>
                   <Text style={styles.cardHeading}>Post School Notice</Text>
                   <InputField label="Title" value={noticeTitle} onChangeText={setNoticeTitle} placeholder="Notice headline" />
                   <InputField label="Details" value={noticeDetails} onChangeText={setNoticeDetails} placeholder="Announcement details..." multiline />
                   {noticeMsg ? <Text style={styles.infoMsg}>{noticeMsg}</Text> : null}
                   <PrimaryButton title="Publish Notice" color={COLORS.indigo} darkColor={COLORS.indigoDark} onPress={handleAddNotice} />
                 </View>
-                {notices.map((n) => (
-                  <View key={n._id} style={styles.listCard}>
-                    <View style={{ flex: 1 }}>
-                      <Text style={styles.itemTitle}>{n.title}</Text>
-                      <Text style={styles.itemSub}>{n.details}</Text>
-                    </View>
-                    <TouchableOpacity onPress={() => handleDeleteNotice(n._id)} style={styles.deleteBtn}>
-                      <Ionicons name="trash-outline" size={18} color={COLORS.coralDark} />
-                    </TouchableOpacity>
-                  </View>
-                ))}
-              </>
+                <View style={isDesktop ? styles.desktopRightCol : null}>
+                  {notices.length === 0 ? (
+                    <View style={styles.emptyCard}><Text style={styles.emptyText}>No notices published yet.</Text></View>
+                  ) : (
+                    notices.map((n) => (
+                      <View key={n._id} style={styles.listCard}>
+                        <View style={{ flex: 1 }}>
+                          <Text style={styles.itemTitle}>{n.title}</Text>
+                          <Text style={styles.itemSub}>{n.details}</Text>
+                        </View>
+                        <TouchableOpacity onPress={() => handleDeleteNotice(n._id)} style={styles.deleteBtn}>
+                          <Ionicons name="trash-outline" size={18} color={COLORS.coralDark} />
+                        </TouchableOpacity>
+                      </View>
+                    ))
+                  )}
+                </View>
+              </View>
             ) : complains.length === 0 ? (
               <View style={styles.emptyCard}><Text style={styles.emptyText}>No complains received yet.</Text></View>
             ) : (
@@ -484,10 +517,7 @@ const AdminPortal = () => {
         )}
 
         {activeTab === 'profile' && <ProfileScreen />}
-      </View>
-
-      <BottomTabs tabs={TABS} activeTab={activeTab} onChange={setActiveTab} accent={COLORS.indigo} />
-    </SafeAreaView>
+    </PortalShell>
   );
 };
 
@@ -497,6 +527,10 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: COLORS.bg },
   body: { flex: 1 },
   content: { padding: 16, paddingBottom: 32, maxWidth: 720, width: '100%', alignSelf: 'center' },
+  contentDesktop: { maxWidth: 1180, paddingHorizontal: 28, paddingTop: 24, paddingBottom: 40 },
+  desktopSplit: { flexDirection: 'row', alignItems: 'flex-start', gap: 22 },
+  desktopLeftCol: { width: '38%', minWidth: 320, marginBottom: 0 },
+  desktopRightCol: { flex: 1 },
   hero: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 22, borderWidth: 2, padding: 18, marginBottom: 16 },
   heroIcon: { width: 50, height: 50, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
   heroTitle: { fontSize: 18, fontWeight: '800', color: COLORS.ink },

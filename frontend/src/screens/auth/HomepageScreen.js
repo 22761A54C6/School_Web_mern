@@ -3,9 +3,10 @@ import { ScrollView, View, Text, TouchableOpacity, StyleSheet, Image } from 'rea
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { COLORS } from '../../theme';
-import { PrimaryButton } from '../../components/UI';
+import { PrimaryButton, useResponsive } from '../../components/UI';
 
 const HomepageScreen = ({ onOpenLogin, onOpenRegister }) => {
+  const { isDesktop } = useResponsive();
   const roleCards = [
     {
       role: 'Student',
@@ -35,7 +36,7 @@ const HomepageScreen = ({ onOpenLogin, onOpenRegister }) => {
 
   return (
     <SafeAreaView style={styles.safe}>
-      <ScrollView contentContainerStyle={styles.container}>
+      <ScrollView contentContainerStyle={[styles.container, isDesktop && styles.containerDesktop]}>
         <View style={styles.topRow}>
           <View style={styles.brandWrap}>
             <Image
@@ -44,70 +45,84 @@ const HomepageScreen = ({ onOpenLogin, onOpenRegister }) => {
               resizeMode="cover"
             />
             <View>
-              <Text style={styles.brandName}>BrightSprout</Text>
-              <Text style={styles.brandSub}>Study is Food</Text>
+              <Text style={styles.brandName}>Study is Food</Text>
+              <Text style={styles.brandSub}>Digital School Platform</Text>
             </View>
           </View>
-          <TouchableOpacity style={styles.signInChip} onPress={() => onOpenLogin('Student')}>
-            <Text style={styles.signInChipText}>Sign In</Text>
-            <Ionicons name="arrow-forward" size={16} color="#FFF" />
-          </TouchableOpacity>
+          <View style={styles.topActions}>
+            {isDesktop && (
+              <TouchableOpacity style={styles.navLinkBtn} onPress={onOpenRegister}>
+                <Text style={styles.navLinkText}>Register School</Text>
+              </TouchableOpacity>
+            )}
+            <TouchableOpacity style={styles.signInChip} onPress={() => onOpenLogin('Student')}>
+              <Text style={styles.signInChipText}>Sign In</Text>
+              <Ionicons name="arrow-forward" size={16} color="#FFF" />
+            </TouchableOpacity>
+          </View>
         </View>
 
-        <View style={styles.heroBox}>
+        <View style={[styles.heroBox, isDesktop && styles.heroBoxDesktop]}>
           <View style={styles.bannerPill}>
             <Ionicons name="star" size={14} color={COLORS.sunnyDark} />
             <Text style={styles.bannerPillText}>A Cheerful Place to Learn, Teach &amp; Grow</Text>
           </View>
 
-          <Text style={styles.heroTitle}>
+          <Text style={[styles.heroTitle, isDesktop && styles.heroTitleDesktop]}>
             Welcome to Your <Text style={{ color: COLORS.skyDark }}>Playful</Text> Digital{' '}
             <Text style={{ color: COLORS.coralDark }}>Campus</Text>
           </Text>
-          <Text style={styles.heroCopy}>
+          <Text style={[styles.heroCopy, isDesktop && styles.heroCopyDesktop]}>
             One unified mobile and web portal for students, teachers, and school admins.
           </Text>
 
-          <View style={styles.ctaStack}>
+          <View style={[styles.ctaStack, isDesktop && styles.ctaRowDesktop]}>
             <PrimaryButton
               title="Enter School Portal"
               icon="rocket"
               color={COLORS.coral}
               darkColor={COLORS.coralDark}
               onPress={() => onOpenLogin('Student')}
-              style={{ marginBottom: 12 }}
+              style={isDesktop ? { minWidth: 220 } : { marginBottom: 12 }}
             />
-            <TouchableOpacity style={styles.secondaryBtn} onPress={onOpenRegister}>
+            <TouchableOpacity
+              style={[styles.secondaryBtn, isDesktop && { minWidth: 220, paddingHorizontal: 22 }]}
+              onPress={onOpenRegister}
+            >
               <Ionicons name="add-circle-outline" size={18} color={COLORS.indigo} />
               <Text style={styles.secondaryBtnText}>Register a New School</Text>
             </TouchableOpacity>
           </View>
         </View>
 
-        <Text style={styles.sectionHeading}>Made for Everyone at School</Text>
+        <Text style={[styles.sectionHeading, isDesktop && styles.sectionHeadingDesktop]}>
+          Made for Everyone at School
+        </Text>
 
-        {roleCards.map((c) => (
-          <TouchableOpacity
-            key={c.role}
-            style={styles.roleCard}
-            activeOpacity={0.85}
-            onPress={() => onOpenLogin(c.role)}
-          >
-            <View style={[styles.roleIconBox, { backgroundColor: c.accent }]}>
-              <Ionicons name={c.icon} size={26} color="#FFF" />
-            </View>
-            <View style={{ flex: 1 }}>
-              <View style={[styles.roleBadge, { backgroundColor: c.soft }]}>
-                <Text style={[styles.roleBadgeText, { color: c.accent }]}>{c.badge}</Text>
+        <View style={isDesktop ? styles.roleGridDesktop : null}>
+          {roleCards.map((c) => (
+            <TouchableOpacity
+              key={c.role}
+              style={[styles.roleCard, isDesktop && styles.roleCardDesktop]}
+              activeOpacity={0.85}
+              onPress={() => onOpenLogin(c.role)}
+            >
+              <View style={[styles.roleIconBox, { backgroundColor: c.accent }]}>
+                <Ionicons name={c.icon} size={26} color="#FFF" />
               </View>
-              <Text style={styles.roleTitle}>{c.role} Portal</Text>
-              <Text style={styles.roleDesc}>{c.desc}</Text>
-            </View>
-            <Ionicons name="chevron-forward" size={20} color={c.accent} />
-          </TouchableOpacity>
-        ))}
+              <View style={isDesktop ? styles.roleContentDesktop : { flex: 1 }}>
+                <View style={[styles.roleBadge, { backgroundColor: c.soft }]}>
+                  <Text style={[styles.roleBadgeText, { color: c.accent }]}>{c.badge}</Text>
+                </View>
+                <Text style={styles.roleTitle}>{c.role} Portal</Text>
+                <Text style={styles.roleDesc}>{c.desc}</Text>
+              </View>
+              <Ionicons name="chevron-forward" size={20} color={c.accent} style={isDesktop ? styles.roleChevronDesktop : null} />
+            </TouchableOpacity>
+          ))}
+        </View>
 
-        <Text style={styles.footerText}>BrightSprout Academy • Learn. Play. Shine.</Text>
+        <Text style={styles.footerText}>Study is Food • Learn. Play. Shine.</Text>
       </ScrollView>
     </SafeAreaView>
   );
@@ -118,7 +133,11 @@ export default HomepageScreen;
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: COLORS.bg },
   container: { padding: 20, paddingBottom: 36, maxWidth: 680, width: '100%', alignSelf: 'center' },
+  containerDesktop: { maxWidth: 1120, paddingHorizontal: 36, paddingVertical: 28 },
   topRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 24 },
+  topActions: { flexDirection: 'row', alignItems: 'center', gap: 14 },
+  navLinkBtn: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 12, backgroundColor: COLORS.indigoSoft },
+  navLinkText: { color: COLORS.indigo, fontWeight: '800', fontSize: 13 },
   brandWrap: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   brandLogo: {
     width: 48,
@@ -157,9 +176,13 @@ const styles = StyleSheet.create({
     marginBottom: 14,
   },
   bannerPillText: { fontSize: 12, fontWeight: '800', color: '#92400E' },
+  heroBoxDesktop: { paddingVertical: 44, paddingHorizontal: 40, marginBottom: 34 },
   heroTitle: { fontSize: 28, fontWeight: '800', color: COLORS.ink, textAlign: 'center', marginBottom: 10 },
+  heroTitleDesktop: { fontSize: 40, lineHeight: 48, maxWidth: 740 },
   heroCopy: { fontSize: 15, color: COLORS.muted, fontWeight: '600', textAlign: 'center', lineHeight: 22, marginBottom: 20 },
+  heroCopyDesktop: { fontSize: 17, maxWidth: 620, marginBottom: 26 },
   ctaStack: { width: '100%' },
+  ctaRowDesktop: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 14, width: 'auto' },
   secondaryBtn: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -173,6 +196,8 @@ const styles = StyleSheet.create({
   },
   secondaryBtnText: { fontSize: 15, fontWeight: '800', color: COLORS.indigo },
   sectionHeading: { fontSize: 19, fontWeight: '800', color: COLORS.ink, marginBottom: 14 },
+  sectionHeadingDesktop: { fontSize: 22, textAlign: 'center', marginBottom: 20 },
+  roleGridDesktop: { flexDirection: 'row', gap: 18, alignItems: 'stretch' },
   roleCard: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -183,6 +208,22 @@ const styles = StyleSheet.create({
     padding: 16,
     marginBottom: 12,
     gap: 14,
+  },
+  roleCardDesktop: {
+    flex: 1,
+    flexDirection: 'column',
+    alignItems: 'flex-start',
+    padding: 22,
+    marginBottom: 0,
+    position: 'relative',
+  },
+  roleContentDesktop: {
+    flex: 1,
+    width: '100%',
+  },
+  roleChevronDesktop: {
+    alignSelf: 'flex-end',
+    marginTop: 8,
   },
   roleIconBox: {
     width: 52,

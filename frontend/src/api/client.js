@@ -6,6 +6,17 @@ const defaultBaseUrl =
 
 export const API_BASE_URL = process.env.EXPO_PUBLIC_API_URL || defaultBaseUrl;
 
+let authToken = null;
+let unauthorizedHandler = null;
+
+export const setAuthToken = (token) => {
+  authToken = token || null;
+};
+
+export const setUnauthorizedHandler = (handler) => {
+  unauthorizedHandler = typeof handler === 'function' ? handler : null;
+};
+
 const api = axios.create({
   baseURL: API_BASE_URL,
   headers: {
@@ -13,5 +24,23 @@ const api = axios.create({
   },
   timeout: 15000,
 });
+
+api.interceptors.request.use((config) => {
+  if (authToken) {
+    config.headers = config.headers || {};
+    config.headers.Authorization = `Bearer ${authToken}`;
+  }
+  return config;
+});
+
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (error?.response?.status === 401 && unauthorizedHandler) {
+      unauthorizedHandler();
+    }
+    return Promise.reject(error);
+  }
+);
 
 export default api;

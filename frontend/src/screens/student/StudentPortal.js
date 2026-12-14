@@ -1,11 +1,10 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { ScrollView, View, Text, StyleSheet, RefreshControl } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import api from '../../api/client';
 import { useAuth } from '../../context/AuthContext';
 import { COLORS } from '../../theme';
-import { AppHeader, BottomTabs, InputField, NoticeBoard, PrimaryButton, StatCard } from '../../components/UI';
+import { InputField, NoticeBoard, PortalShell, PrimaryButton, StatCard, useResponsive } from '../../components/UI';
 import ProfileScreen from '../shared/ProfileScreen';
 
 const TABS = [
@@ -18,6 +17,7 @@ const TABS = [
 
 const StudentPortal = () => {
   const { currentUser, logout } = useAuth();
+  const { isDesktop } = useResponsive();
   const [activeTab, setActiveTab] = useState('home');
   const [refreshing, setRefreshing] = useState(false);
 
@@ -89,13 +89,18 @@ const StudentPortal = () => {
   };
 
   return (
-    <SafeAreaView style={styles.safe}>
-      <AppHeader schoolName={schoolName} role="Student" userName={currentUser?.name} onLogout={logout} />
-
-      <View style={styles.body}>
+    <PortalShell
+      schoolName={schoolName}
+      role="Student"
+      userName={currentUser?.name}
+      tabs={TABS}
+      activeTab={activeTab}
+      onChangeTab={setActiveTab}
+      onLogout={logout}
+    >
         {activeTab === 'home' && (
           <ScrollView
-            contentContainerStyle={styles.content}
+            contentContainerStyle={[styles.content, isDesktop && styles.contentDesktop]}
             refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
           >
             <View style={[styles.hero, { backgroundColor: COLORS.skySoft, borderColor: '#BAE6FD' }]}>
@@ -160,81 +165,85 @@ const StudentPortal = () => {
         )}
 
         {activeTab === 'subjects' && (
-          <ScrollView contentContainerStyle={styles.content}>
+          <ScrollView contentContainerStyle={[styles.content, isDesktop && styles.contentDesktop]}>
             <Text style={styles.pageTitle}>My Subjects &amp; Exam Marks</Text>
             {subjects.length === 0 ? (
               <View style={styles.emptyCard}>
                 <Text style={styles.emptyText}>No subjects assigned to your class yet.</Text>
               </View>
             ) : (
-              subjects.map((sub) => {
-                const score = examResults.find(
-                  (r) => (r.subName?._id || r.subName) === sub._id
-                );
-                return (
-                  <View key={sub._id} style={styles.listCard}>
-                    <View style={{ flex: 1 }}>
-                      <Text style={styles.itemTitle}>{sub.subName}</Text>
-                      <Text style={styles.itemSub}>
-                        Code: {sub.subCode} • {sub.sessions} sessions
-                      </Text>
+              <View style={isDesktop ? styles.gridDesktop : null}>
+                {subjects.map((sub) => {
+                  const score = examResults.find(
+                    (r) => (r.subName?._id || r.subName) === sub._id
+                  );
+                  return (
+                    <View key={sub._id} style={[styles.listCard, isDesktop && styles.gridCardDesktop]}>
+                      <View style={{ flex: 1 }}>
+                        <Text style={styles.itemTitle}>{sub.subName}</Text>
+                        <Text style={styles.itemSub}>
+                          Code: {sub.subCode} • {sub.sessions} sessions
+                        </Text>
+                      </View>
+                      <View style={[styles.pill, { backgroundColor: COLORS.sunnySoft }]}>
+                        <Text style={[styles.pillText, { color: COLORS.sunnyDark }]}>
+                          {score ? `${score.marksObtained} marks` : 'Not graded'}
+                        </Text>
+                      </View>
                     </View>
-                    <View style={[styles.pill, { backgroundColor: COLORS.sunnySoft }]}>
-                      <Text style={[styles.pillText, { color: COLORS.sunnyDark }]}>
-                        {score ? `${score.marksObtained} marks` : 'Not graded'}
-                      </Text>
-                    </View>
-                  </View>
-                );
-              })
+                  );
+                })}
+              </View>
             )}
           </ScrollView>
         )}
 
         {activeTab === 'attendance' && (
-          <ScrollView contentContainerStyle={styles.content}>
+          <ScrollView contentContainerStyle={[styles.content, isDesktop && styles.contentDesktop]}>
             <Text style={styles.pageTitle}>Attendance Record</Text>
             {attendanceList.length === 0 ? (
               <View style={styles.emptyCard}>
                 <Text style={styles.emptyText}>No attendance recorded yet.</Text>
               </View>
             ) : (
-              attendanceList.map((att, idx) => {
-                const present = att.status === 'Present';
-                return (
-                  <View key={`${att.date}-${idx}`} style={styles.listCard}>
-                    <View style={{ flex: 1 }}>
-                      <Text style={styles.itemTitle}>{att.subName?.subName || 'Subject'}</Text>
-                      <Text style={styles.itemSub}>
-                        {att.date ? String(att.date).substring(0, 10) : ''}
-                      </Text>
-                    </View>
-                    <View
-                      style={[
-                        styles.pill,
-                        { backgroundColor: present ? COLORS.mintSoft : COLORS.coralSoft },
-                      ]}
-                    >
-                      <Text
+              <View style={isDesktop ? styles.gridDesktop : null}>
+                {attendanceList.map((att, idx) => {
+                  const present = att.status === 'Present';
+                  return (
+                    <View key={`${att.date}-${idx}`} style={[styles.listCard, isDesktop && styles.gridCardDesktop]}>
+                      <View style={{ flex: 1 }}>
+                        <Text style={styles.itemTitle}>{att.subName?.subName || 'Subject'}</Text>
+                        <Text style={styles.itemSub}>
+                          {att.date ? String(att.date).substring(0, 10) : ''}
+                        </Text>
+                      </View>
+                      <View
                         style={[
-                          styles.pillText,
-                          { color: present ? COLORS.mintDark : COLORS.coralDark },
+                          styles.pill,
+                          { backgroundColor: present ? COLORS.mintSoft : COLORS.coralSoft },
                         ]}
                       >
-                        {att.status}
-                      </Text>
+                        <Text
+                          style={[
+                            styles.pillText,
+                            { color: present ? COLORS.mintDark : COLORS.coralDark },
+                          ]}
+                        >
+                          {att.status}
+                        </Text>
+                      </View>
                     </View>
-                  </View>
-                );
-              })
+                  );
+                })}
+              </View>
             )}
           </ScrollView>
         )}
 
         {activeTab === 'complain' && (
-          <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+          <ScrollView contentContainerStyle={[styles.content, isDesktop && styles.contentDesktop]} keyboardShouldPersistTaps="handled">
             <Text style={styles.pageTitle}>Send a Note / Complain</Text>
-            <View style={styles.formCard}>
+            <View style={[styles.formCard, isDesktop && { maxWidth: 680 }]}>
               <InputField
                 label="What would you like to share with your school?"
                 value={complaint}
@@ -254,10 +263,7 @@ const StudentPortal = () => {
         )}
 
         {activeTab === 'profile' && <ProfileScreen />}
-      </View>
-
-      <BottomTabs tabs={TABS} activeTab={activeTab} onChange={setActiveTab} accent={COLORS.sky} />
-    </SafeAreaView>
+    </PortalShell>
   );
 };
 
@@ -267,6 +273,9 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: COLORS.bg },
   body: { flex: 1 },
   content: { padding: 16, paddingBottom: 32, maxWidth: 720, width: '100%', alignSelf: 'center' },
+  contentDesktop: { maxWidth: 1180, paddingHorizontal: 28, paddingTop: 24, paddingBottom: 40 },
+  gridDesktop: { flexDirection: 'row', flexWrap: 'wrap', gap: 14 },
+  gridCardDesktop: { width: '48.8%', marginBottom: 0 },
   hero: {
     flexDirection: 'row',
     alignItems: 'center',

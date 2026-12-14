@@ -13,6 +13,9 @@ public interface UserRepository extends MongoRepository<UserDocument, String> {
     Optional<UserDocument> findBySchoolNameAndRole(String schoolName, String role);
 
     List<UserDocument> findBySchoolAndRole(String school, String role);
+    List<UserDocument> findByRole(String role);
+    List<UserDocument> findBySchool(String school);
+    long deleteBySchool(String school);
     List<UserDocument> findBySclassNameAndRole(String sclassName, String role);
     List<UserDocument> findByTeachSclassAndRole(String teachSclass, String role);
 

@@ -17,6 +17,7 @@ const AdminRegisterScreen = ({ onBackHome, onOpenLogin }) => {
 
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
+  const [pendingInfo, setPendingInfo] = useState(null);
 
   const handleRegister = async () => {
     setErrorMsg('');
@@ -34,6 +35,15 @@ const AdminRegisterScreen = ({ onBackHome, onOpenLogin }) => {
       });
       if (!res.ok) {
         setErrorMsg(res.message || 'Registration failed');
+      } else if (res.pendingApproval) {
+        setPendingInfo({
+          schoolName: res.schoolName || schoolName.trim(),
+          message: res.message,
+        });
+        setName('');
+        setSchoolName('');
+        setEmail('');
+        setPassword('');
       }
     } catch (e) {
       setErrorMsg('Could not reach server. Make sure backend is running on port 5000.');
@@ -55,7 +65,7 @@ const AdminRegisterScreen = ({ onBackHome, onOpenLogin }) => {
             <Ionicons name="school" size={28} color="#FFF" />
           </View>
           <Text style={styles.title}>Create Your School</Text>
-          <Text style={styles.subtitle}>Set up your BrightSprout admin account in seconds.</Text>
+          <Text style={styles.subtitle}>Set up your Study is Food admin account in seconds.</Text>
 
           {errorMsg ? (
             <View style={styles.errorBanner}>
@@ -64,43 +74,63 @@ const AdminRegisterScreen = ({ onBackHome, onOpenLogin }) => {
             </View>
           ) : null}
 
-          <InputField
-            label="Admin Full Name"
-            value={name}
-            onChangeText={setName}
-            placeholder="Enter your full name"
-          />
-          <InputField
-            label="School Name"
-            value={schoolName}
-            onChangeText={setSchoolName}
-            placeholder="Enter school name"
-          />
-          <InputField
-            label="Email Address"
-            value={email}
-            onChangeText={setEmail}
-            placeholder="Enter email address"
-            keyboardType="email-address"
-          />
-          <InputField
-            label="Password"
-            value={password}
-            onChangeText={setPassword}
-            placeholder="Create password"
-            secureTextEntry={!showPassword}
-            rightIcon={showPassword ? 'eye' : 'eye-off'}
-            onRightIconPress={() => setShowPassword((v) => !v)}
-          />
+          {pendingInfo ? (
+            <View style={styles.pendingBox}>
+              <Ionicons name="time-outline" size={34} color={COLORS.sunnyDark} />
+              <Text style={styles.pendingTitle}>Waiting for SuperAdmin Approval</Text>
+              <Text style={styles.pendingCopy}>
+                {pendingInfo.message ||
+                  `${pendingInfo.schoolName} was registered and is pending platform review. You will be able to sign in once approved.`}
+              </Text>
+              <PrimaryButton
+                title="Go to Sign In"
+                color={COLORS.indigo}
+                darkColor={COLORS.indigoDark}
+                onPress={onOpenLogin}
+                style={{ width: '100%', marginTop: 12 }}
+              />
+            </View>
+          ) : (
+            <>
+              <InputField
+                label="Admin Full Name"
+                value={name}
+                onChangeText={setName}
+                placeholder="Enter your full name"
+              />
+              <InputField
+                label="School Name"
+                value={schoolName}
+                onChangeText={setSchoolName}
+                placeholder="Enter school name"
+              />
+              <InputField
+                label="Email Address"
+                value={email}
+                onChangeText={setEmail}
+                placeholder="Enter email address"
+                keyboardType="email-address"
+              />
+              <InputField
+                label="Password"
+                value={password}
+                onChangeText={setPassword}
+                placeholder="Create password"
+                secureTextEntry={!showPassword}
+                rightIcon={showPassword ? 'eye' : 'eye-off'}
+                onRightIconPress={() => setShowPassword((v) => !v)}
+              />
 
-          <PrimaryButton
-            title="Register School"
-            color={COLORS.indigo}
-            darkColor={COLORS.indigoDark}
-            loading={loading}
-            onPress={handleRegister}
-            style={{ width: '100%', marginTop: 6 }}
-          />
+              <PrimaryButton
+                title="Register School"
+                color={COLORS.indigo}
+                darkColor={COLORS.indigoDark}
+                loading={loading}
+                onPress={handleRegister}
+                style={{ width: '100%', marginTop: 6 }}
+              />
+            </>
+          )}
 
           <View style={styles.footerRow}>
             <Text style={styles.footerLabel}>Already have an account?</Text>
@@ -118,7 +148,7 @@ export default AdminRegisterScreen;
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: COLORS.bg },
-  container: { padding: 20, paddingBottom: 36, maxWidth: 500, width: '100%', alignSelf: 'center' },
+  container: { flexGrow: 1, justifyContent: 'center', padding: 20, paddingBottom: 36, maxWidth: 500, width: '100%', alignSelf: 'center' },
   backBtn: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -163,6 +193,29 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   errorBannerText: { color: COLORS.coralDark, fontSize: 13, fontWeight: '700', flex: 1 },
+  pendingBox: {
+    width: '100%',
+    alignItems: 'center',
+    backgroundColor: COLORS.sunnySoft,
+    borderRadius: 18,
+    padding: 18,
+    marginBottom: 8,
+  },
+  pendingTitle: {
+    fontSize: 16,
+    fontWeight: '800',
+    color: '#92400E',
+    marginTop: 8,
+    marginBottom: 4,
+    textAlign: 'center',
+  },
+  pendingCopy: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: '#78350F',
+    textAlign: 'center',
+    lineHeight: 19,
+  },
   footerRow: {
     width: '100%',
     marginTop: 20,

@@ -10,6 +10,7 @@ import AdminRegisterScreen from './src/screens/auth/AdminRegisterScreen';
 import AdminPortal from './src/screens/admin/AdminPortal';
 import StudentPortal from './src/screens/student/StudentPortal';
 import TeacherPortal from './src/screens/teacher/TeacherPortal';
+import SuperAdminPortal from './src/screens/superadmin/SuperAdminPortal';
 
 const RootNavigator = () => {
   const { currentRole, booting } = useAuth();
@@ -24,6 +25,7 @@ const RootNavigator = () => {
     );
   }
 
+  if (currentRole === 'SuperAdmin') return <SuperAdminPortal />;
   if (currentRole === 'Admin') return <AdminPortal />;
   if (currentRole === 'Student') return <StudentPortal />;
   if (currentRole === 'Teacher') return <TeacherPortal />;

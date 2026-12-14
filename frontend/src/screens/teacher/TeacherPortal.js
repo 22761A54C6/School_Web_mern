@@ -1,11 +1,10 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { ScrollView, View, Text, TouchableOpacity, StyleSheet, RefreshControl } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import api from '../../api/client';
 import { useAuth } from '../../context/AuthContext';
 import { COLORS } from '../../theme';
-import { AppHeader, BottomTabs, InputField, NoticeBoard, PrimaryButton, StatCard } from '../../components/UI';
+import { InputField, NoticeBoard, PortalShell, PrimaryButton, StatCard, useResponsive } from '../../components/UI';
 import ProfileScreen from '../shared/ProfileScreen';
 
 const TABS = [
@@ -17,6 +16,7 @@ const TABS = [
 
 const TeacherPortal = () => {
   const { currentUser, logout } = useAuth();
+  const { isDesktop } = useResponsive();
   const [activeTab, setActiveTab] = useState('home');
   const [refreshing, setRefreshing] = useState(false);
 
@@ -122,13 +122,18 @@ const TeacherPortal = () => {
   };
 
   return (
-    <SafeAreaView style={styles.safe}>
-      <AppHeader schoolName={schoolName} role="Teacher" userName={currentUser?.name} onLogout={logout} />
-
-      <View style={styles.body}>
+    <PortalShell
+      schoolName={schoolName}
+      role="Teacher"
+      userName={currentUser?.name}
+      tabs={TABS}
+      activeTab={activeTab}
+      onChangeTab={setActiveTab}
+      onLogout={logout}
+    >
         {activeTab === 'home' && (
           <ScrollView
-            contentContainerStyle={styles.content}
+            contentContainerStyle={[styles.content, isDesktop && styles.contentDesktop]}
             refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
           >
             <View style={[styles.hero, { backgroundColor: COLORS.mintSoft, borderColor: '#A7F3D0' }]}>
@@ -184,83 +189,98 @@ const TeacherPortal = () => {
         )}
 
         {activeTab === 'class' && (
-          <ScrollView contentContainerStyle={styles.content}>
+          <ScrollView contentContainerStyle={[styles.content, isDesktop && styles.contentDesktop]}>
             <Text style={styles.pageTitle}>
               Class {currentUser?.teachSclass?.sclassName || ''} Students
             </Text>
 
-            {selectedStudent && (
-              <View style={styles.actionCard}>
-                <View style={styles.actionHeader}>
-                  <Text style={styles.actionTitle}>
-                    {selectedStudent.name} (Roll #{selectedStudent.rollNum})
-                  </Text>
-                  <TouchableOpacity onPress={() => { setSelectedStudent(null); setActionMsg(''); }}>
-                    <Ionicons name="close" size={22} color={COLORS.muted} />
-                  </TouchableOpacity>
-                </View>
-
-                <View style={styles.attBtnRow}>
-                  <TouchableOpacity
-                    style={[styles.attBtn, { backgroundColor: COLORS.mintSoft }]}
-                    onPress={() => markAttendance(selectedStudent._id, 'Present')}
-                  >
-                    <Text style={[styles.attBtnText, { color: COLORS.mintDark }]}>Mark Present</Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    style={[styles.attBtn, { backgroundColor: COLORS.coralSoft }]}
-                    onPress={() => markAttendance(selectedStudent._id, 'Absent')}
-                  >
-                    <Text style={[styles.attBtnText, { color: COLORS.coralDark }]}>Mark Absent</Text>
-                  </TouchableOpacity>
-                </View>
-
-                <InputField
-                  label="Update Exam Marks"
-                  value={marksInput}
-                  onChangeText={setMarksInput}
-                  placeholder="Enter score (0-100)"
-                  keyboardType="numeric"
-                />
-                {actionMsg ? <Text style={styles.actionMsg}>{actionMsg}</Text> : null}
-                <PrimaryButton
-                  title="Save Marks"
-                  color={COLORS.mint}
-                  darkColor={COLORS.mintDark}
-                  onPress={() => saveMarks(selectedStudent._id)}
-                />
-              </View>
-            )}
-
-            {students.length === 0 ? (
-              <View style={styles.emptyCard}>
-                <Text style={styles.emptyText}>No students found in this class.</Text>
-              </View>
-            ) : (
-              students.map((stu) => (
-                <TouchableOpacity
-                  key={stu._id}
-                  style={styles.listCard}
-                  onPress={() => { setSelectedStudent(stu); setActionMsg(''); }}
-                >
-                  <View style={[styles.avatarChip, { backgroundColor: COLORS.skySoft }]}>
-                    <Text style={[styles.avatarChipText, { color: COLORS.skyDark }]}>{stu.rollNum}</Text>
+            <View style={isDesktop ? styles.desktopSplit : null}>
+              <View style={isDesktop ? styles.desktopRightCol : null}>
+                {students.length === 0 ? (
+                  <View style={styles.emptyCard}>
+                    <Text style={styles.emptyText}>No students found in this class.</Text>
                   </View>
-                  <View style={{ flex: 1 }}>
-                    <Text style={styles.itemTitle}>{stu.name}</Text>
-                    <Text style={styles.itemSub}>Tap to take attendance or grade</Text>
-                  </View>
-                  <Ionicons name="chevron-forward" size={18} color={COLORS.muted} />
-                </TouchableOpacity>
-              ))
-            )}
+                ) : (
+                  students.map((stu) => {
+                    const isSelected = selectedStudent?._id === stu._id;
+                    return (
+                      <TouchableOpacity
+                        key={stu._id}
+                        style={[styles.listCard, isSelected && { borderColor: COLORS.mint }]}
+                        onPress={() => { setSelectedStudent(stu); setActionMsg(''); }}
+                      >
+                        <View style={[styles.avatarChip, { backgroundColor: COLORS.skySoft }]}>
+                          <Text style={[styles.avatarChipText, { color: COLORS.skyDark }]}>{stu.rollNum}</Text>
+                        </View>
+                        <View style={{ flex: 1 }}>
+                          <Text style={styles.itemTitle}>{stu.name}</Text>
+                          <Text style={styles.itemSub}>Click to take attendance or grade</Text>
+                        </View>
+                        <Ionicons name="chevron-forward" size={18} color={isSelected ? COLORS.mintDark : COLORS.muted} />
+                      </TouchableOpacity>
+                    );
+                  })
+                )}
+              </View>
+
+              {(selectedStudent || isDesktop) && (
+                <View style={isDesktop ? styles.desktopLeftCol : null}>
+                  {selectedStudent ? (
+                    <View style={styles.actionCard}>
+                      <View style={styles.actionHeader}>
+                        <Text style={styles.actionTitle}>
+                          {selectedStudent.name} (Roll #{selectedStudent.rollNum})
+                        </Text>
+                        <TouchableOpacity onPress={() => { setSelectedStudent(null); setActionMsg(''); }}>
+                          <Ionicons name="close" size={22} color={COLORS.muted} />
+                        </TouchableOpacity>
+                      </View>
+
+                      <View style={styles.attBtnRow}>
+                        <TouchableOpacity
+                          style={[styles.attBtn, { backgroundColor: COLORS.mintSoft }]}
+                          onPress={() => markAttendance(selectedStudent._id, 'Present')}
+                        >
+                          <Text style={[styles.attBtnText, { color: COLORS.mintDark }]}>Mark Present</Text>
+                        </TouchableOpacity>
+                        <TouchableOpacity
+                          style={[styles.attBtn, { backgroundColor: COLORS.coralSoft }]}
+                          onPress={() => markAttendance(selectedStudent._id, 'Absent')}
+                        >
+                          <Text style={[styles.attBtnText, { color: COLORS.coralDark }]}>Mark Absent</Text>
+                        </TouchableOpacity>
+                      </View>
+
+                      <InputField
+                        label="Update Exam Marks"
+                        value={marksInput}
+                        onChangeText={setMarksInput}
+                        placeholder="Enter score (0-100)"
+                        keyboardType="numeric"
+                      />
+                      {actionMsg ? <Text style={styles.actionMsg}>{actionMsg}</Text> : null}
+                      <PrimaryButton
+                        title="Save Marks"
+                        color={COLORS.mint}
+                        darkColor={COLORS.mintDark}
+                        onPress={() => saveMarks(selectedStudent._id)}
+                      />
+                    </View>
+                  ) : (
+                    <View style={styles.emptyCard}>
+                      <Text style={styles.emptyText}>Select a student from the list to mark attendance or enter marks.</Text>
+                    </View>
+                  )}
+                </View>
+              )}
+            </View>
           </ScrollView>
         )}
 
         {activeTab === 'complain' && (
-          <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+          <ScrollView contentContainerStyle={[styles.content, isDesktop && styles.contentDesktop]} keyboardShouldPersistTaps="handled">
             <Text style={styles.pageTitle}>Send Feedback / Complain</Text>
-            <View style={styles.formCard}>
+            <View style={[styles.formCard, isDesktop && { maxWidth: 680 }]}>
               <InputField
                 label="Message for School Administration"
                 value={complaint}
@@ -282,10 +302,7 @@ const TeacherPortal = () => {
         )}
 
         {activeTab === 'profile' && <ProfileScreen />}
-      </View>
-
-      <BottomTabs tabs={TABS} activeTab={activeTab} onChange={setActiveTab} accent={COLORS.mint} />
-    </SafeAreaView>
+    </PortalShell>
   );
 };
 
@@ -295,6 +312,10 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: COLORS.bg },
   body: { flex: 1 },
   content: { padding: 16, paddingBottom: 32, maxWidth: 720, width: '100%', alignSelf: 'center' },
+  contentDesktop: { maxWidth: 1180, paddingHorizontal: 28, paddingTop: 24, paddingBottom: 40 },
+  desktopSplit: { flexDirection: 'row', alignItems: 'flex-start', gap: 22 },
+  desktopLeftCol: { width: '40%', minWidth: 320 },
+  desktopRightCol: { flex: 1 },
   hero: {
     flexDirection: 'row',
     alignItems: 'center',

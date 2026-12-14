@@ -73,7 +73,7 @@ const ProfileScreen = () => {
 export default ProfileScreen;
 
 const styles = StyleSheet.create({
-  container: { padding: 18, paddingBottom: 32, maxWidth: 680, width: '100%', alignSelf: 'center' },
+  container: { padding: 24, paddingBottom: 32, maxWidth: 760, width: '100%', alignSelf: 'center' },
   hero: {
     backgroundColor: '#FFFFFF',
     borderRadius: 24,

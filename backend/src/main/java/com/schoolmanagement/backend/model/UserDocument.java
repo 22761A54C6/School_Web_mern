@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import org.springframework.data.annotation.Id;
+import org.springframework.data.annotation.Transient;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 import java.time.Instant;
@@ -24,6 +25,9 @@ public class UserDocument {
     @JsonIgnore
     private String password;
 
+    @Transient
+    private String token;
+
     private String role; // Admin, Student, Teacher
     private String school;
     private String schoolId;
@@ -33,6 +37,9 @@ public class UserDocument {
 
     // Admin
     private String schoolName;
+    private String approvalStatus; // Pending | Approved | Rejected
+    private String rejectionReason;
+    private Instant reviewedAt;
 
     // Student
     private Integer rollNum;
@@ -116,4 +123,12 @@ public class UserDocument {
     public void setCreatedAt(Instant createdAt) { this.createdAt = createdAt; }
     public Instant getUpdatedAt() { return updatedAt; }
     public void setUpdatedAt(Instant updatedAt) { this.updatedAt = updatedAt; }
+    public String getToken() { return token; }
+    public void setToken(String token) { this.token = token; }
+    public String getApprovalStatus() { return approvalStatus; }
+    public void setApprovalStatus(String approvalStatus) { this.approvalStatus = approvalStatus; }
+    public String getRejectionReason() { return rejectionReason; }
+    public void setRejectionReason(String rejectionReason) { this.rejectionReason = rejectionReason; }
+    public Instant getReviewedAt() { return reviewedAt; }
+    public void setReviewedAt(Instant reviewedAt) { this.reviewedAt = reviewedAt; }
 }

@@ -8,9 +8,52 @@ import {
   FlatList,
   StyleSheet,
   ActivityIndicator,
+  Image,
+  useWindowDimensions,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { COLORS, ROLE_THEME } from '../theme';
+
+export const useResponsive = () => {
+  const { width } = useWindowDimensions();
+  return {
+    width,
+    isDesktop: width >= 900,
+    isTablet: width >= 640 && width < 900,
+  };
+};
+
+const SIDEBAR_THEME = {
+  Admin: {
+    bg: '#2A2376',
+    activeBg: 'rgba(255, 255, 255, 0.16)',
+    border: 'rgba(255, 255, 255, 0.12)',
+    title: 'Admin Control',
+    sub: 'School Center',
+  },
+  Student: {
+    bg: '#0C4A6E',
+    activeBg: 'rgba(255, 255, 255, 0.18)',
+    border: 'rgba(255, 255, 255, 0.14)',
+    title: 'Student Portal',
+    sub: 'Learning Zone',
+  },
+  Teacher: {
+    bg: '#064E3B',
+    activeBg: 'rgba(255, 255, 255, 0.18)',
+    border: 'rgba(255, 255, 255, 0.14)',
+    title: 'Teacher Hub',
+    sub: 'Classroom Center',
+  },
+  SuperAdmin: {
+    bg: '#1E1B4B',
+    activeBg: 'rgba(167, 139, 250, 0.24)',
+    border: 'rgba(255, 255, 255, 0.12)',
+    title: 'SuperAdmin',
+    sub: 'Platform Control',
+  },
+};
 
 export const AppHeader = ({ schoolName, role, onLogout }) => {
   const theme = ROLE_THEME[role] || ROLE_THEME.Student;
@@ -22,10 +65,10 @@ export const AppHeader = ({ schoolName, role, onLogout }) => {
         </View>
         <View style={{ flex: 1 }}>
           <Text style={styles.headerTitle} numberOfLines={1}>
-            {schoolName || 'BrightSprout Academy'}
+            {schoolName || 'Study is Food'}
           </Text>
           <Text style={styles.headerSub} numberOfLines={1}>
-            provided by BrightSprout
+            provided by Study is Food
           </Text>
         </View>
       </View>
@@ -38,6 +81,131 @@ export const AppHeader = ({ schoolName, role, onLogout }) => {
             <Ionicons name="log-out-outline" size={20} color={COLORS.coralDark} />
           </TouchableOpacity>
         )}
+      </View>
+    </View>
+  );
+};
+
+export const PortalShell = ({
+  schoolName,
+  role,
+  userName,
+  tabs,
+  activeTab,
+  onChangeTab,
+  onLogout,
+  children,
+}) => {
+  const { isDesktop } = useResponsive();
+  const roleTheme = ROLE_THEME[role] || ROLE_THEME.Student;
+  const sidebarTheme = SIDEBAR_THEME[role] || SIDEBAR_THEME.Admin;
+
+  const mainTabs = tabs.filter((t) => t.key !== 'profile');
+  const profileTab = tabs.find((t) => t.key === 'profile');
+  const activeMeta = tabs.find((t) => t.key === activeTab);
+
+  if (!isDesktop) {
+    return (
+      <SafeAreaView style={styles.safe}>
+        <AppHeader schoolName={schoolName} role={role} onLogout={onLogout} />
+        <View style={styles.mobileBody}>{children}</View>
+        <BottomTabs tabs={tabs} activeTab={activeTab} onChange={onChangeTab} accent={roleTheme.accent} />
+      </SafeAreaView>
+    );
+  }
+
+  return (
+    <View style={styles.desktopShell}>
+      <View style={[styles.sidebar, { backgroundColor: sidebarTheme.bg }]}>
+        <View style={[styles.sidebarBrand, { borderBottomColor: sidebarTheme.border }]}>
+          <Image
+            source={require('../../assets/icon.png')}
+            style={styles.sidebarLogo}
+            resizeMode="cover"
+          />
+          <View style={{ flex: 1 }}>
+            <Text style={styles.sidebarTitle} numberOfLines={1}>{sidebarTheme.title}</Text>
+            <Text style={styles.sidebarSub} numberOfLines={1}>{schoolName || sidebarTheme.sub}</Text>
+          </View>
+        </View>
+
+        <View style={styles.sidebarSection}>
+          <Text style={styles.sidebarGroupLabel}>MANAGEMENT</Text>
+          {mainTabs.map((tab) => {
+            const active = activeTab === tab.key;
+            return (
+              <TouchableOpacity
+                key={tab.key}
+                onPress={() => onChangeTab(tab.key)}
+                activeOpacity={0.8}
+                style={[styles.sidebarItem, active && { backgroundColor: sidebarTheme.activeBg }]}
+              >
+                <Ionicons
+                  name={active ? tab.activeIcon || tab.icon : tab.icon}
+                  size={19}
+                  color={active ? '#FFFFFF' : 'rgba(255,255,255,0.72)'}
+                />
+                <Text style={[styles.sidebarItemText, active && styles.sidebarItemTextActive]}>
+                  {tab.label}
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
+        </View>
+
+        <View style={[styles.sidebarFooter, { borderTopColor: sidebarTheme.border }]}>
+          <Text style={styles.sidebarGroupLabel}>ACCOUNT</Text>
+          {profileTab && (
+            <TouchableOpacity
+              onPress={() => onChangeTab(profileTab.key)}
+              activeOpacity={0.8}
+              style={[
+                styles.sidebarItem,
+                activeTab === profileTab.key && { backgroundColor: sidebarTheme.activeBg },
+              ]}
+            >
+              <Ionicons
+                name={activeTab === profileTab.key ? profileTab.activeIcon || profileTab.icon : profileTab.icon}
+                size={19}
+                color={activeTab === profileTab.key ? '#FFFFFF' : 'rgba(255,255,255,0.72)'}
+              />
+              <Text
+                style={[
+                  styles.sidebarItemText,
+                  activeTab === profileTab.key && styles.sidebarItemTextActive,
+                ]}
+              >
+                {profileTab.label}
+              </Text>
+            </TouchableOpacity>
+          )}
+
+          {onLogout && (
+            <TouchableOpacity onPress={onLogout} activeOpacity={0.8} style={styles.sidebarItem}>
+              <Ionicons name="log-out-outline" size={19} color="#FCA5A5" />
+              <Text style={[styles.sidebarItemText, { color: '#FECACA' }]}>Logout</Text>
+            </TouchableOpacity>
+          )}
+        </View>
+      </View>
+
+      <View style={styles.desktopMain}>
+        <View style={styles.desktopTopBar}>
+          <View style={styles.desktopTopLeft}>
+            <Text style={styles.desktopPageName} numberOfLines={1}>{activeMeta?.label || 'Dashboard'}</Text>
+            <Text style={styles.desktopSchoolSub} numberOfLines={1}>
+              {schoolName || 'Study is Food'} • provided by Study is Food
+            </Text>
+          </View>
+          <View style={styles.desktopTopRight}>
+            <View style={[styles.rolePill, { backgroundColor: roleTheme.soft }]}>
+              <Text style={[styles.rolePillText, { color: roleTheme.dark }]} numberOfLines={1}>
+                {userName ? `${userName} • ${role}` : role}
+              </Text>
+            </View>
+          </View>
+        </View>
+        <View style={styles.desktopContentWrap}>{children}</View>
       </View>
     </View>
   );
@@ -178,16 +346,19 @@ export const SelectDropdown = ({
   );
 };
 
-export const StatCard = ({ title, value, subtitle, icon, accent, soft }) => (
-  <View style={styles.statCard}>
-    <View style={[styles.statIconWrap, { backgroundColor: soft }]}>
-      <Ionicons name={icon} size={24} color={accent} />
+export const StatCard = ({ title, value, subtitle, icon, accent, soft, style }) => {
+  const { isDesktop } = useResponsive();
+  return (
+    <View style={[styles.statCard, isDesktop && styles.statCardDesktop, style]}>
+      <View style={[styles.statIconWrap, { backgroundColor: soft }]}>
+        <Ionicons name={icon} size={24} color={accent} />
+      </View>
+      <Text style={styles.statTitle}>{title}</Text>
+      <Text style={[styles.statValue, { color: accent }]}>{value}</Text>
+      <Text style={styles.statSub}>{subtitle}</Text>
     </View>
-    <Text style={styles.statTitle}>{title}</Text>
-    <Text style={[styles.statValue, { color: accent }]}>{value}</Text>
-    <Text style={styles.statSub}>{subtitle}</Text>
-  </View>
-);
+  );
+};
 
 export const NoticeBoard = ({ notices, loading, canAdd = false, onAddPress }) => (
   <View style={styles.noticeSection}>
@@ -265,6 +436,116 @@ export const BottomTabs = ({ tabs, activeTab, onChange, accent = COLORS.sky }) =
 );
 
 const styles = StyleSheet.create({
+  safe: { flex: 1, backgroundColor: COLORS.bg },
+  mobileBody: { flex: 1 },
+  desktopShell: {
+    flex: 1,
+    flexDirection: 'row',
+    backgroundColor: COLORS.bg,
+  },
+  sidebar: {
+    width: 264,
+    paddingHorizontal: 14,
+    paddingVertical: 18,
+    justifyContent: 'space-between',
+  },
+  sidebarBrand: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingBottom: 18,
+    marginBottom: 16,
+    borderBottomWidth: 1,
+  },
+  sidebarLogo: {
+    width: 42,
+    height: 42,
+    borderRadius: 12,
+  },
+  sidebarTitle: {
+    fontSize: 16,
+    fontWeight: '800',
+    color: '#FFFFFF',
+  },
+  sidebarSub: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: 'rgba(255, 255, 255, 0.72)',
+    marginTop: 2,
+  },
+  sidebarSection: {
+    flex: 1,
+  },
+  sidebarGroupLabel: {
+    fontSize: 11,
+    fontWeight: '800',
+    letterSpacing: 0.8,
+    color: 'rgba(255, 255, 255, 0.55)',
+    marginBottom: 8,
+    paddingHorizontal: 10,
+  },
+  sidebarItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingVertical: 11,
+    paddingHorizontal: 12,
+    borderRadius: 12,
+    marginBottom: 4,
+  },
+  sidebarItemText: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: 'rgba(255, 255, 255, 0.8)',
+  },
+  sidebarItemTextActive: {
+    color: '#FFFFFF',
+    fontWeight: '800',
+  },
+  sidebarFooter: {
+    paddingTop: 14,
+    borderTopWidth: 1,
+  },
+  desktopMain: {
+    flex: 1,
+    minWidth: 0,
+    backgroundColor: COLORS.bg,
+  },
+  desktopTopBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: '#FFFFFF',
+    borderBottomWidth: 2,
+    borderBottomColor: COLORS.border,
+    paddingHorizontal: 28,
+    paddingVertical: 14,
+  },
+  desktopTopLeft: {
+    flex: 1,
+    minWidth: 0,
+    marginRight: 16,
+  },
+  desktopPageName: {
+    fontSize: 18,
+    fontWeight: '800',
+    color: COLORS.ink,
+  },
+  desktopSchoolSub: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: COLORS.muted,
+    marginTop: 2,
+  },
+  desktopTopRight: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexShrink: 0,
+    gap: 10,
+  },
+  desktopContentWrap: {
+    flex: 1,
+  },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -305,8 +586,8 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   rolePill: {
-    paddingHorizontal: 10,
-    paddingVertical: 5,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
     borderRadius: 999,
   },
   rolePillText: {
@@ -396,12 +677,15 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: 'rgba(15, 23, 42, 0.45)',
     justifyContent: 'center',
+    alignItems: 'center',
     padding: 20,
   },
   modalSheet: {
     backgroundColor: '#FFFFFF',
     borderRadius: 24,
     maxHeight: '70%',
+    width: '100%',
+    maxWidth: 460,
     padding: 18,
     borderWidth: 2,
     borderColor: COLORS.border,
@@ -455,6 +739,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     width: '48%',
     marginBottom: 12,
+  },
+  statCardDesktop: {
+    width: '23.8%',
   },
   statIconWrap: {
     width: 48,

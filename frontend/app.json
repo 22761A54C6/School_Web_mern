@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "BrightSprout Academy",
-    "slug": "brightsprout-academy",
+    "name": "Study is Food",
+    "slug": "study-is-food",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -13,10 +13,10 @@
     },
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.brightsprout.schoolmanagement"
+      "bundleIdentifier": "com.studyisfood.app"
     },
     "android": {
-      "package": "com.brightsprout.schoolmanagement",
+      "package": "com.studyisfood.app",
       "adaptiveIcon": {
         "backgroundColor": "#09090B",
         "foregroundImage": "./assets/icon.png"

@@ -7,4 +7,5 @@ import java.util.List;
 
 public interface ComplainRepository extends MongoRepository<ComplainDocument, String> {
     List<ComplainDocument> findBySchool(String school);
+    long deleteBySchool(String school);
 }

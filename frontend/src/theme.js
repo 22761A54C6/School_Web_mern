@@ -48,4 +48,12 @@ export const ROLE_THEME = {
     icon: 'shield-checkmark',
     tagline: 'Select your school and sign in with your admin email and password.',
   },
+  SuperAdmin: {
+    label: 'SuperAdmin',
+    accent: '#7C3AED',
+    dark: '#5B21B6',
+    soft: '#F3E8FF',
+    icon: 'planet',
+    tagline: 'Platform operator access across all registered schools.',
+  },
 };

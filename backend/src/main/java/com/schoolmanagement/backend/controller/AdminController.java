@@ -4,6 +4,7 @@ import com.schoolmanagement.backend.model.SchoolDocument;
 import com.schoolmanagement.backend.model.UserDocument;
 import com.schoolmanagement.backend.repository.SchoolRepository;
 import com.schoolmanagement.backend.repository.UserRepository;
+import com.schoolmanagement.backend.security.JwtService;
 import com.schoolmanagement.backend.service.SchoolService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -21,15 +22,18 @@ public class AdminController {
     private final UserRepository userRepository;
     private final SchoolRepository schoolRepository;
     private final BCryptPasswordEncoder passwordEncoder;
+    private final JwtService jwtService;
 
     public AdminController(
             UserRepository userRepository,
             SchoolRepository schoolRepository,
-            BCryptPasswordEncoder passwordEncoder
+            BCryptPasswordEncoder passwordEncoder,
+            JwtService jwtService
     ) {
         this.userRepository = userRepository;
         this.schoolRepository = schoolRepository;
         this.passwordEncoder = passwordEncoder;
+        this.jwtService = jwtService;
     }
 
     @PostMapping("/AdminReg")
@@ -58,6 +62,7 @@ public class AdminController {
         admin.setSchoolName(schoolName);
         admin.setSchoolId(schoolUuid);
         admin.setSchool(schoolUuid);
+        admin.setApprovalStatus("Pending");
         admin.setCreatedAt(now);
         admin.setUpdatedAt(now);
 
@@ -78,7 +83,13 @@ public class AdminController {
             throw ex;
         }
 
-        return ResponseEntity.ok(savedAdmin);
+        return ResponseEntity.ok(Map.of(
+                "pendingApproval", true,
+                "approvalStatus", "Pending",
+                "schoolName", schoolName,
+                "email", email,
+                "message", "Registration submitted! Waiting for SuperAdmin approval before you can sign in."
+        ));
     }
 
     @PostMapping("/AdminLogin")
@@ -112,6 +123,21 @@ public class AdminController {
             return ResponseEntity.ok(Map.of("message", "Invalid password"));
         }
 
+        String status = admin.getApprovalStatus();
+        if ("Pending".equalsIgnoreCase(status)) {
+            return ResponseEntity.ok(Map.of("message", "Your registration is pending SuperAdmin approval."));
+        }
+        if ("Rejected".equalsIgnoreCase(status)) {
+            String reason = admin.getRejectionReason();
+            return ResponseEntity.ok(Map.of(
+                    "message",
+                    reason != null && !reason.isBlank()
+                            ? "Registration rejected: " + reason
+                            : "Your registration was rejected by SuperAdmin."
+            ));
+        }
+
+        admin.setToken(jwtService.generateToken(admin));
         return ResponseEntity.ok(admin);
     }
 

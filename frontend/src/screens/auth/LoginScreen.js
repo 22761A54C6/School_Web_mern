@@ -10,8 +10,10 @@ import { InputField, PrimaryButton, SelectDropdown } from '../../components/UI';
 const ROLES = ['Student', 'Teacher', 'Admin'];
 
 const LoginScreen = ({ initialRole = 'Student', onBackHome, onOpenRegister }) => {
-  const { loginUser } = useAuth();
+  const { loginUser, registerSuperAdmin } = useAuth();
   const [selectedRole, setSelectedRole] = useState(initialRole);
+  const [superAdminMode, setSuperAdminMode] = useState('login'); // login | register
+  const [superAdminName, setSuperAdminName] = useState('');
   const [schools, setSchools] = useState([]);
   const [schoolsLoading, setSchoolsLoading] = useState(true);
   const [selectedSchool, setSelectedSchool] = useState('');
@@ -53,13 +55,14 @@ const LoginScreen = ({ initialRole = 'Student', onBackHome, onOpenRegister }) =>
 
   const handleRoleSwitch = (nextRole) => {
     setSelectedRole(nextRole);
+    setSuperAdminMode('login');
     setErrorMsg('');
   };
 
   const handleSubmit = async () => {
     setErrorMsg('');
 
-    if (schools.length > 0 && !selectedSchool) {
+    if (selectedRole !== 'SuperAdmin' && schools.length > 0 && !selectedSchool) {
       setErrorMsg('Please select your school.');
       return;
     }
@@ -67,6 +70,11 @@ const LoginScreen = ({ initialRole = 'Student', onBackHome, onOpenRegister }) =>
     if (selectedRole === 'Student') {
       if (!rollNum.trim() || !password) {
         setErrorMsg('Please enter your roll number and password.');
+        return;
+      }
+    } else if (selectedRole === 'SuperAdmin' && superAdminMode === 'register') {
+      if (!superAdminName.trim() || !email.trim() || !password) {
+        setErrorMsg('Please enter your full name, email, and password.');
         return;
       }
     } else {
@@ -78,6 +86,18 @@ const LoginScreen = ({ initialRole = 'Student', onBackHome, onOpenRegister }) =>
 
     setLoading(true);
     try {
+      if (selectedRole === 'SuperAdmin' && superAdminMode === 'register') {
+        const res = await registerSuperAdmin({
+          name: superAdminName.trim(),
+          email: email.trim(),
+          password,
+        });
+        if (!res.ok) {
+          setErrorMsg(res.message || 'SuperAdmin registration failed');
+        }
+        return;
+      }
+
       const payload =
         selectedRole === 'Student'
           ? {
@@ -85,11 +105,16 @@ const LoginScreen = ({ initialRole = 'Student', onBackHome, onOpenRegister }) =>
               password,
               ...(selectedSchool ? { schoolId: selectedSchool } : {}),
             }
-          : {
-              email: email.trim(),
-              password,
-              ...(selectedSchool ? { schoolId: selectedSchool } : {}),
-            };
+          : selectedRole === 'SuperAdmin'
+            ? {
+                email: email.trim(),
+                password,
+              }
+            : {
+                email: email.trim(),
+                password,
+                ...(selectedSchool ? { schoolId: selectedSchool } : {}),
+              };
 
       const res = await loginUser(selectedRole, payload);
       if (!res.ok) {
@@ -118,28 +143,45 @@ const LoginScreen = ({ initialRole = 'Student', onBackHome, onOpenRegister }) =>
             <Ionicons name={theme.icon} size={30} color="#FFF" />
           </View>
 
-          <Text style={styles.title}>Welcome Back!</Text>
-          <Text style={styles.subtitle}>Choose your role below and sign in to BrightSprout</Text>
+          <Text style={styles.title}>
+            {selectedRole === 'SuperAdmin' && superAdminMode === 'register'
+              ? 'Create SuperAdmin'
+              : 'Welcome Back!'}
+          </Text>
+          <Text style={styles.subtitle}>
+            {selectedRole === 'SuperAdmin'
+              ? 'Manage Study is Food platform schools and users'
+              : 'Choose your role below and sign in to Study is Food'}
+          </Text>
 
-          <View style={styles.roleTabs}>
-            {ROLES.map((roleKey) => {
-              const cfg = ROLE_THEME[roleKey];
-              const active = selectedRole === roleKey;
-              return (
-                <TouchableOpacity
-                  key={roleKey}
-                  style={[
-                    styles.roleTab,
-                    active && { backgroundColor: '#FFFFFF', borderColor: cfg.accent },
-                  ]}
-                  onPress={() => handleRoleSwitch(roleKey)}
-                >
-                  <Ionicons name={cfg.icon} size={16} color={active ? cfg.dark : COLORS.muted} />
-                  <Text style={[styles.roleTabText, active && { color: cfg.dark }]}>{roleKey}</Text>
-                </TouchableOpacity>
-              );
-            })}
-          </View>
+          {selectedRole !== 'SuperAdmin' ? (
+            <View style={styles.roleTabs}>
+              {ROLES.map((roleKey) => {
+                const cfg = ROLE_THEME[roleKey];
+                const active = selectedRole === roleKey;
+                return (
+                  <TouchableOpacity
+                    key={roleKey}
+                    style={[
+                      styles.roleTab,
+                      active && { backgroundColor: '#FFFFFF', borderColor: cfg.accent },
+                    ]}
+                    onPress={() => handleRoleSwitch(roleKey)}
+                  >
+                    <Ionicons name={cfg.icon} size={16} color={active ? cfg.dark : COLORS.muted} />
+                    <Text style={[styles.roleTabText, active && { color: cfg.dark }]}>{roleKey}</Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+          ) : (
+            <View style={styles.operatorBanner}>
+              <Text style={styles.operatorBannerText}>Platform Operator Mode (SuperAdmin)</Text>
+              <TouchableOpacity onPress={() => handleRoleSwitch('Admin')}>
+                <Text style={styles.operatorSwitchText}>Switch to School Roles</Text>
+              </TouchableOpacity>
+            </View>
+          )}
 
           <View style={[styles.helperBanner, { backgroundColor: theme.soft }]}>
             <Text style={[styles.helperText, { color: theme.dark }]}>{theme.tagline}</Text>
@@ -152,17 +194,28 @@ const LoginScreen = ({ initialRole = 'Student', onBackHome, onOpenRegister }) =>
             </View>
           ) : null}
 
-          <SelectDropdown
-            label="Select School"
-            placeholder={schools.length === 0 && !schoolsLoading ? 'No schools registered yet' : 'Choose your school'}
-            options={schoolOptions}
-            selectedValue={selectedSchool}
-            loading={schoolsLoading}
-            onSelect={(val) => {
-              setSelectedSchool(val);
-              setErrorMsg('');
-            }}
-          />
+          {selectedRole !== 'SuperAdmin' && (
+            <SelectDropdown
+              label="Select School"
+              placeholder={schools.length === 0 && !schoolsLoading ? 'No schools registered yet' : 'Choose your school'}
+              options={schoolOptions}
+              selectedValue={selectedSchool}
+              loading={schoolsLoading}
+              onSelect={(val) => {
+                setSelectedSchool(val);
+                setErrorMsg('');
+              }}
+            />
+          )}
+
+          {selectedRole === 'SuperAdmin' && superAdminMode === 'register' && (
+            <InputField
+              label="SuperAdmin Full Name"
+              value={superAdminName}
+              onChangeText={setSuperAdminName}
+              placeholder="Enter full name"
+            />
+          )}
 
           {selectedRole === 'Student' ? (
             <InputField
@@ -193,7 +246,11 @@ const LoginScreen = ({ initialRole = 'Student', onBackHome, onOpenRegister }) =>
           />
 
           <PrimaryButton
-            title={`Sign In as ${selectedRole}`}
+            title={
+              selectedRole === 'SuperAdmin' && superAdminMode === 'register'
+                ? 'Register SuperAdmin'
+                : `Sign In as ${selectedRole}`
+            }
             color={theme.accent}
             darkColor={theme.dark}
             loading={loading}
@@ -203,11 +260,38 @@ const LoginScreen = ({ initialRole = 'Student', onBackHome, onOpenRegister }) =>
 
           {selectedRole === 'Admin' && (
             <View style={styles.footerRow}>
-              <Text style={styles.footerLabel}>New school on BrightSprout?</Text>
+              <Text style={styles.footerLabel}>New school on Study is Food?</Text>
               <TouchableOpacity style={styles.registerChip} onPress={onOpenRegister}>
                 <Text style={styles.registerChipText}>Create a School Account</Text>
               </TouchableOpacity>
             </View>
+          )}
+
+          {selectedRole === 'SuperAdmin' ? (
+            <View style={styles.footerRow}>
+              <Text style={styles.footerLabel}>
+                {superAdminMode === 'login' ? 'Need another operator account?' : 'Already have a SuperAdmin account?'}
+              </Text>
+              <TouchableOpacity
+                style={[styles.registerChip, { backgroundColor: '#F3E8FF' }]}
+                onPress={() => {
+                  setSuperAdminMode((m) => (m === 'login' ? 'register' : 'login'));
+                  setErrorMsg('');
+                }}
+              >
+                <Text style={[styles.registerChipText, { color: '#5B21B6' }]}>
+                  {superAdminMode === 'login' ? 'Register SuperAdmin' : 'Sign In Here'}
+                </Text>
+              </TouchableOpacity>
+            </View>
+          ) : (
+            <TouchableOpacity
+              style={styles.superAdminLink}
+              onPress={() => handleRoleSwitch('SuperAdmin')}
+            >
+              <Ionicons name="planet-outline" size={14} color="#7C3AED" />
+              <Text style={styles.superAdminLinkText}>Platform Operator? SuperAdmin Login / Register</Text>
+            </TouchableOpacity>
           )}
         </View>
       </ScrollView>
@@ -219,7 +303,7 @@ export default LoginScreen;
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: COLORS.bg },
-  container: { padding: 20, paddingBottom: 36, maxWidth: 500, width: '100%', alignSelf: 'center' },
+  container: { flexGrow: 1, justifyContent: 'center', padding: 20, paddingBottom: 36, maxWidth: 500, width: '100%', alignSelf: 'center' },
   backBtn: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -311,4 +395,27 @@ const styles = StyleSheet.create({
     borderRadius: 10,
   },
   registerChipText: { color: COLORS.indigoDark, fontSize: 12, fontWeight: '800' },
+  operatorBanner: {
+    width: '100%',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: '#F3E8FF',
+    borderRadius: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    marginBottom: 12,
+    gap: 8,
+  },
+  operatorBannerText: { fontSize: 12, fontWeight: '800', color: '#5B21B6' },
+  operatorSwitchText: { fontSize: 12, fontWeight: '800', color: COLORS.indigo },
+  superAdminLink: {
+    marginTop: 14,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    paddingVertical: 6,
+  },
+  superAdminLinkText: { fontSize: 12, fontWeight: '800', color: '#6D28D9' },
 });

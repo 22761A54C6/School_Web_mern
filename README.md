@@ -1,6 +1,6 @@
-# School Management System
+# Study is Food
 
-Full-stack School Management application powered by **Spring Boot (Gradle, Java 21)**, **MongoDB Atlas**, and **React Native (Expo)**.
+Full-stack multi-school platform powered by **Spring Boot (Gradle, Java 21)**, **MongoDB Atlas**, and **React Native (Expo)**.
 
 ## Tech Stack
 - **Backend**: Java 21, Spring Boot, Gradle Wrapper (`gradlew`), Spring Data MongoDB, BCrypt (`spring-security-crypto`)

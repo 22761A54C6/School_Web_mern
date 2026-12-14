@@ -5,6 +5,7 @@ import com.schoolmanagement.backend.model.UserDocument;
 import com.schoolmanagement.backend.repository.SchoolRepository;
 import com.schoolmanagement.backend.repository.SubjectRepository;
 import com.schoolmanagement.backend.repository.UserRepository;
+import com.schoolmanagement.backend.security.JwtService;
 import com.schoolmanagement.backend.service.SchoolService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -24,19 +25,22 @@ public class TeacherController {
     private final SchoolRepository schoolRepository;
     private final SchoolService schoolService;
     private final BCryptPasswordEncoder passwordEncoder;
+    private final JwtService jwtService;
 
     public TeacherController(
             UserRepository userRepository,
             SubjectRepository subjectRepository,
             SchoolRepository schoolRepository,
             SchoolService schoolService,
-            BCryptPasswordEncoder passwordEncoder
+            BCryptPasswordEncoder passwordEncoder,
+            JwtService jwtService
     ) {
         this.userRepository = userRepository;
         this.subjectRepository = subjectRepository;
         this.schoolRepository = schoolRepository;
         this.schoolService = schoolService;
         this.passwordEncoder = passwordEncoder;
+        this.jwtService = jwtService;
     }
 
     @PostMapping("/TeacherReg")
@@ -113,7 +117,9 @@ public class TeacherController {
             return ResponseEntity.ok(Map.of("message", "Invalid password"));
         }
 
-        return ResponseEntity.ok(schoolService.toPopulatedTeacher(teacher));
+        Map<String, Object> response = new LinkedHashMap<>(schoolService.toPopulatedTeacher(teacher));
+        response.put("token", jwtService.generateToken(teacher));
+        return ResponseEntity.ok(response);
     }
 
     @GetMapping("/Teachers/{id}")
