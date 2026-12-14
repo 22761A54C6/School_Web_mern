@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "Study is Food",
-    "slug": "study-is-food",
+    "slug": "prakruthi-team",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -24,6 +24,11 @@
     },
     "web": {
       "favicon": "./assets/favicon.png"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "f65b54eb-e7f3-41ed-b273-f3da3158bf1a"
+      }
     }
   }
 }
