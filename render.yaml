@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: study-is-food-api
+    runtime: docker
+    rootDir: backend
+    plan: free
+    healthCheckPath: /Schools
+    envVars:
+      - key: PORT
+        value: "10000"
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRATION_MS
+        value: "604800000"
