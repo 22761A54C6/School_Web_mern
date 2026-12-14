@@ -30,7 +30,7 @@ export const ROLE_THEME = {
     dark: COLORS.skyDark,
     soft: COLORS.skySoft,
     icon: 'school',
-    tagline: 'Select your school and sign in with your roll number and password.',
+    tagline: 'Login only — select your school and sign in with the roll number and password given by your School Admin.',
   },
   Teacher: {
     label: 'Teacher',
@@ -38,7 +38,7 @@ export const ROLE_THEME = {
     dark: COLORS.mintDark,
     soft: COLORS.mintSoft,
     icon: 'book',
-    tagline: 'Select your school and sign in with your teacher email and password.',
+    tagline: 'Login only — select your school and sign in with the email and password given by your School Admin.',
   },
   Admin: {
     label: 'Admin',

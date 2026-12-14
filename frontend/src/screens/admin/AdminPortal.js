@@ -155,10 +155,11 @@ const AdminPortal = () => {
     if (res.data?.message) {
       setStuMsg(res.data.message);
     } else {
+      const issuedRoll = stuRoll.trim();
       setStuName('');
       setStuRoll('');
       setStuPw('');
-      setStuMsg('Student added!');
+      setStuMsg(`Student login created! Share Roll #${issuedRoll} and password with the student.`);
       loadAll();
     }
   };
@@ -185,11 +186,12 @@ const AdminPortal = () => {
     if (res.data?.message) {
       setTeaMsg(res.data.message);
     } else {
+      const issuedEmail = teaEmail.trim();
       setTeaName('');
       setTeaEmail('');
       setTeaPw('');
       setTeaSubject('');
-      setTeaMsg('Teacher added!');
+      setTeaMsg(`Teacher login created! Share ${issuedEmail} and password with the teacher.`);
       loadAll();
     }
   };
@@ -353,17 +355,17 @@ const AdminPortal = () => {
             {peopleSection === 'students' && (
               <View style={isDesktop ? styles.desktopSplit : null}>
                 <View style={[styles.formCard, isDesktop && styles.desktopLeftCol]}>
-                  <Text style={styles.cardHeading}>Add Student</Text>
+                  <Text style={styles.cardHeading}>Create Student Login</Text>
                   <InputField label="Full Name" value={stuName} onChangeText={setStuName} placeholder="Student name" />
-                  <InputField label="Roll Number" value={stuRoll} onChangeText={setStuRoll} placeholder="e.g. 101" keyboardType="numeric" />
+                  <InputField label="Roll Number (Login ID)" value={stuRoll} onChangeText={setStuRoll} placeholder="e.g. 101" keyboardType="numeric" />
                   <SelectDropdown label="Class" placeholder="Select class" options={classOptions} selectedValue={stuClass} onSelect={setStuClass} />
-                  <InputField label="Password" value={stuPw} onChangeText={setStuPw} placeholder="Initial password" secureTextEntry />
+                  <InputField label="Password" value={stuPw} onChangeText={setStuPw} placeholder="Set login password" secureTextEntry />
                   {stuMsg ? <Text style={styles.infoMsg}>{stuMsg}</Text> : null}
-                  <PrimaryButton title="Register Student" color={COLORS.sky} darkColor={COLORS.skyDark} onPress={handleAddStudent} />
+                  <PrimaryButton title="Create Student Login" color={COLORS.sky} darkColor={COLORS.skyDark} onPress={handleAddStudent} />
                 </View>
                 <View style={isDesktop ? styles.desktopRightCol : null}>
                   {students.length === 0 ? (
-                    <View style={styles.emptyCard}><Text style={styles.emptyText}>No students registered yet.</Text></View>
+                    <View style={styles.emptyCard}><Text style={styles.emptyText}>No student logins created yet.</Text></View>
                   ) : (
                     students.map((s) => (
                       <View key={s._id} style={styles.listCard}>
@@ -384,18 +386,18 @@ const AdminPortal = () => {
             {peopleSection === 'teachers' && (
               <View style={isDesktop ? styles.desktopSplit : null}>
                 <View style={[styles.formCard, isDesktop && styles.desktopLeftCol]}>
-                  <Text style={styles.cardHeading}>Add Teacher</Text>
+                  <Text style={styles.cardHeading}>Create Teacher Login</Text>
                   <InputField label="Full Name" value={teaName} onChangeText={setTeaName} placeholder="Teacher name" />
-                  <InputField label="Email" value={teaEmail} onChangeText={setTeaEmail} placeholder="teacher@school.com" keyboardType="email-address" />
+                  <InputField label="Email (Login ID)" value={teaEmail} onChangeText={setTeaEmail} placeholder="teacher@school.com" keyboardType="email-address" />
                   <SelectDropdown label="Class" placeholder="Select class" options={classOptions} selectedValue={teaClass} onSelect={(v) => { setTeaClass(v); setTeaSubject(''); }} />
                   <SelectDropdown label="Subject (optional)" placeholder="Select unassigned subject" options={freeSubjectOptions} selectedValue={teaSubject} onSelect={setTeaSubject} />
-                  <InputField label="Password" value={teaPw} onChangeText={setTeaPw} placeholder="Initial password" secureTextEntry />
+                  <InputField label="Password" value={teaPw} onChangeText={setTeaPw} placeholder="Set login password" secureTextEntry />
                   {teaMsg ? <Text style={styles.infoMsg}>{teaMsg}</Text> : null}
-                  <PrimaryButton title="Register Teacher" color={COLORS.mint} darkColor={COLORS.mintDark} onPress={handleAddTeacher} />
+                  <PrimaryButton title="Create Teacher Login" color={COLORS.mint} darkColor={COLORS.mintDark} onPress={handleAddTeacher} />
                 </View>
                 <View style={isDesktop ? styles.desktopRightCol : null}>
                   {teachers.length === 0 ? (
-                    <View style={styles.emptyCard}><Text style={styles.emptyText}>No teachers registered yet.</Text></View>
+                    <View style={styles.emptyCard}><Text style={styles.emptyText}>No teacher logins created yet.</Text></View>
                   ) : (
                     teachers.map((t) => (
                       <View key={t._id} style={styles.listCard}>

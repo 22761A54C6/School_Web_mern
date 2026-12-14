@@ -258,6 +258,15 @@ const LoginScreen = ({ initialRole = 'Student', onBackHome, onOpenRegister }) =>
             style={{ width: '100%', marginTop: 6 }}
           />
 
+          {(selectedRole === 'Student' || selectedRole === 'Teacher') && (
+            <View style={styles.footerRow}>
+              <Ionicons name="lock-closed-outline" size={14} color={COLORS.muted} />
+              <Text style={styles.footerLabel}>
+                {selectedRole} logins are issued by your School Admin only.
+              </Text>
+            </View>
+          )}
+
           {selectedRole === 'Admin' && (
             <View style={styles.footerRow}>
               <Text style={styles.footerLabel}>New school on Study is Food?</Text>
