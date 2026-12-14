@@ -1,0 +1,329 @@
+import React, { useCallback, useEffect, useState } from 'react';
+import { ScrollView, View, Text, StyleSheet, RefreshControl } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { Ionicons } from '@expo/vector-icons';
+import api from '../../api/client';
+import { useAuth } from '../../context/AuthContext';
+import { COLORS } from '../../theme';
+import { AppHeader, BottomTabs, InputField, NoticeBoard, PrimaryButton, StatCard } from '../../components/UI';
+import ProfileScreen from '../shared/ProfileScreen';
+
+const TABS = [
+  { key: 'home', label: 'Home', icon: 'home-outline', activeIcon: 'home' },
+  { key: 'subjects', label: 'Subjects', icon: 'book-outline', activeIcon: 'book' },
+  { key: 'attendance', label: 'Attendance', icon: 'calendar-outline', activeIcon: 'calendar' },
+  { key: 'complain', label: 'Complain', icon: 'chatbox-ellipses-outline', activeIcon: 'chatbox-ellipses' },
+  { key: 'profile', label: 'Profile', icon: 'person-outline', activeIcon: 'person' },
+];
+
+const StudentPortal = () => {
+  const { currentUser, logout } = useAuth();
+  const [activeTab, setActiveTab] = useState('home');
+  const [refreshing, setRefreshing] = useState(false);
+
+  const [details, setDetails] = useState(null);
+  const [subjects, setSubjects] = useState([]);
+  const [notices, setNotices] = useState([]);
+
+  const [complaint, setComplaint] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [feedbackMsg, setFeedbackMsg] = useState('');
+
+  const schoolId = currentUser?.school?._id || currentUser?.schoolId;
+  const schoolName = currentUser?.school?.schoolName || 'Student Zone';
+  const classId = currentUser?.sclassName?._id;
+
+  const loadData = useCallback(async () => {
+    if (!currentUser?._id) return;
+    try {
+      const [stuRes, subRes, notRes] = await Promise.all([
+        api.get(`/Student/${currentUser._id}`),
+        classId ? api.get(`/ClassSubjects/${classId}`) : Promise.resolve({ data: [] }),
+        schoolId ? api.get(`/NoticeList/${schoolId}`) : Promise.resolve({ data: [] }),
+      ]);
+      if (stuRes.data && stuRes.data._id) setDetails(stuRes.data);
+      setSubjects(Array.isArray(subRes.data) ? subRes.data : []);
+      setNotices(Array.isArray(notRes.data) ? notRes.data : []);
+    } catch (e) {
+      // ignore network error on refresh
+    }
+  }, [currentUser?._id, classId, schoolId]);
+
+  useEffect(() => {
+    loadData();
+  }, [loadData]);
+
+  const onRefresh = async () => {
+    setRefreshing(true);
+    await loadData();
+    setRefreshing(false);
+  };
+
+  const attendanceList = details?.attendance || [];
+  const examResults = details?.examResult || [];
+  const totalAtt = attendanceList.length;
+  const presentCount = attendanceList.filter((a) => a.status === 'Present').length;
+  const attPct = totalAtt > 0 ? Math.round((presentCount / totalAtt) * 100) : 0;
+
+  const handleSubmitComplain = async () => {
+    setFeedbackMsg('');
+    if (!complaint.trim()) {
+      setFeedbackMsg('Please write your complaint before submitting.');
+      return;
+    }
+    setSubmitting(true);
+    try {
+      await api.post('/ComplainCreate', {
+        user: currentUser._id,
+        date: new Date().toISOString().substring(0, 10),
+        complaint: complaint.trim(),
+        school: schoolId,
+      });
+      setComplaint('');
+      setFeedbackMsg('Complaint submitted successfully!');
+    } catch (e) {
+      setFeedbackMsg('Failed to submit complaint.');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <SafeAreaView style={styles.safe}>
+      <AppHeader schoolName={schoolName} role="Student" userName={currentUser?.name} onLogout={logout} />
+
+      <View style={styles.body}>
+        {activeTab === 'home' && (
+          <ScrollView
+            contentContainerStyle={styles.content}
+            refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
+          >
+            <View style={[styles.hero, { backgroundColor: COLORS.skySoft, borderColor: '#BAE6FD' }]}>
+              <View style={[styles.heroIcon, { backgroundColor: COLORS.sky }]}>
+                <Ionicons name="happy" size={26} color="#FFF" />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.heroTitle}>Hi {currentUser?.name}! Ready to learn?</Text>
+                <Text style={styles.heroSub}>
+                  Class {currentUser?.sclassName?.sclassName || ''} • Roll #{currentUser?.rollNum}
+                </Text>
+              </View>
+            </View>
+
+            <View style={styles.statsGrid}>
+              <StatCard
+                title="Subjects"
+                value={subjects.length}
+                subtitle="In your class"
+                icon="book"
+                accent={COLORS.sky}
+                soft={COLORS.skySoft}
+              />
+              <StatCard
+                title="Attendance"
+                value={`${attPct}%`}
+                subtitle={`${presentCount}/${totalAtt} present`}
+                icon="checkmark-circle"
+                accent={COLORS.mint}
+                soft={COLORS.mintSoft}
+              />
+              <StatCard
+                title="Class"
+                value={currentUser?.sclassName?.sclassName || 'N/A'}
+                subtitle="Enrolled"
+                icon="school"
+                accent={COLORS.sunny}
+                soft={COLORS.sunnySoft}
+              />
+              <StatCard
+                title="Marks Graded"
+                value={examResults.length}
+                subtitle="Subjects scored"
+                icon="trophy"
+                accent={COLORS.coral}
+                soft={COLORS.coralSoft}
+              />
+            </View>
+
+            <View style={styles.progressCard}>
+              <View style={styles.progressTop}>
+                <Text style={styles.progressTitle}>Overall Attendance Progress</Text>
+                <Text style={[styles.progressPct, { color: COLORS.skyDark }]}>{attPct}%</Text>
+              </View>
+              <View style={styles.progressTrack}>
+                <View style={[styles.progressFill, { width: `${attPct}%` }]} />
+              </View>
+            </View>
+
+            <NoticeBoard notices={notices} />
+          </ScrollView>
+        )}
+
+        {activeTab === 'subjects' && (
+          <ScrollView contentContainerStyle={styles.content}>
+            <Text style={styles.pageTitle}>My Subjects &amp; Exam Marks</Text>
+            {subjects.length === 0 ? (
+              <View style={styles.emptyCard}>
+                <Text style={styles.emptyText}>No subjects assigned to your class yet.</Text>
+              </View>
+            ) : (
+              subjects.map((sub) => {
+                const score = examResults.find(
+                  (r) => (r.subName?._id || r.subName) === sub._id
+                );
+                return (
+                  <View key={sub._id} style={styles.listCard}>
+                    <View style={{ flex: 1 }}>
+                      <Text style={styles.itemTitle}>{sub.subName}</Text>
+                      <Text style={styles.itemSub}>
+                        Code: {sub.subCode} • {sub.sessions} sessions
+                      </Text>
+                    </View>
+                    <View style={[styles.pill, { backgroundColor: COLORS.sunnySoft }]}>
+                      <Text style={[styles.pillText, { color: COLORS.sunnyDark }]}>
+                        {score ? `${score.marksObtained} marks` : 'Not graded'}
+                      </Text>
+                    </View>
+                  </View>
+                );
+              })
+            )}
+          </ScrollView>
+        )}
+
+        {activeTab === 'attendance' && (
+          <ScrollView contentContainerStyle={styles.content}>
+            <Text style={styles.pageTitle}>Attendance Record</Text>
+            {attendanceList.length === 0 ? (
+              <View style={styles.emptyCard}>
+                <Text style={styles.emptyText}>No attendance recorded yet.</Text>
+              </View>
+            ) : (
+              attendanceList.map((att, idx) => {
+                const present = att.status === 'Present';
+                return (
+                  <View key={`${att.date}-${idx}`} style={styles.listCard}>
+                    <View style={{ flex: 1 }}>
+                      <Text style={styles.itemTitle}>{att.subName?.subName || 'Subject'}</Text>
+                      <Text style={styles.itemSub}>
+                        {att.date ? String(att.date).substring(0, 10) : ''}
+                      </Text>
+                    </View>
+                    <View
+                      style={[
+                        styles.pill,
+                        { backgroundColor: present ? COLORS.mintSoft : COLORS.coralSoft },
+                      ]}
+                    >
+                      <Text
+                        style={[
+                          styles.pillText,
+                          { color: present ? COLORS.mintDark : COLORS.coralDark },
+                        ]}
+                      >
+                        {att.status}
+                      </Text>
+                    </View>
+                  </View>
+                );
+              })
+            )}
+          </ScrollView>
+        )}
+
+        {activeTab === 'complain' && (
+          <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+            <Text style={styles.pageTitle}>Send a Note / Complain</Text>
+            <View style={styles.formCard}>
+              <InputField
+                label="What would you like to share with your school?"
+                value={complaint}
+                onChangeText={setComplaint}
+                placeholder="Write your concern or feedback..."
+                multiline
+              />
+              {feedbackMsg ? <Text style={styles.feedbackText}>{feedbackMsg}</Text> : null}
+              <PrimaryButton
+                title="Submit Complain"
+                icon="send"
+                loading={submitting}
+                onPress={handleSubmitComplain}
+              />
+            </View>
+          </ScrollView>
+        )}
+
+        {activeTab === 'profile' && <ProfileScreen />}
+      </View>
+
+      <BottomTabs tabs={TABS} activeTab={activeTab} onChange={setActiveTab} accent={COLORS.sky} />
+    </SafeAreaView>
+  );
+};
+
+export default StudentPortal;
+
+const styles = StyleSheet.create({
+  safe: { flex: 1, backgroundColor: COLORS.bg },
+  body: { flex: 1 },
+  content: { padding: 16, paddingBottom: 32, maxWidth: 720, width: '100%', alignSelf: 'center' },
+  hero: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    borderRadius: 22,
+    borderWidth: 2,
+    padding: 18,
+    marginBottom: 16,
+  },
+  heroIcon: { width: 50, height: 50, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
+  heroTitle: { fontSize: 18, fontWeight: '800', color: COLORS.ink },
+  heroSub: { fontSize: 13, fontWeight: '700', color: COLORS.inkSoft, marginTop: 2 },
+  statsGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' },
+  progressCard: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 20,
+    borderWidth: 2,
+    borderColor: COLORS.border,
+    padding: 16,
+    marginBottom: 8,
+  },
+  progressTop: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 8 },
+  progressTitle: { fontSize: 14, fontWeight: '800', color: COLORS.ink },
+  progressPct: { fontSize: 14, fontWeight: '800' },
+  progressTrack: { height: 12, borderRadius: 999, backgroundColor: '#F1F5F9', overflow: 'hidden' },
+  progressFill: { height: '100%', backgroundColor: COLORS.mint, borderRadius: 999 },
+  pageTitle: { fontSize: 20, fontWeight: '800', color: COLORS.ink, marginBottom: 14 },
+  listCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#FFFFFF',
+    borderRadius: 18,
+    borderWidth: 2,
+    borderColor: COLORS.border,
+    padding: 14,
+    marginBottom: 10,
+    gap: 10,
+  },
+  itemTitle: { fontSize: 15, fontWeight: '800', color: COLORS.ink },
+  itemSub: { fontSize: 12, fontWeight: '600', color: COLORS.muted, marginTop: 2 },
+  pill: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999 },
+  pillText: { fontSize: 12, fontWeight: '800' },
+  emptyCard: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 20,
+    borderWidth: 2,
+    borderColor: COLORS.border,
+    padding: 24,
+    alignItems: 'center',
+  },
+  emptyText: { fontSize: 14, fontWeight: '700', color: COLORS.muted },
+  formCard: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 22,
+    borderWidth: 2,
+    borderColor: COLORS.border,
+    padding: 18,
+  },
+  feedbackText: { fontSize: 13, fontWeight: '800', color: COLORS.skyDark, marginBottom: 12 },
+});
