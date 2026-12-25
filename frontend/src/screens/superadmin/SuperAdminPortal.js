@@ -11,7 +11,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import api from '../../api/client';
 import { useAuth } from '../../context/AuthContext';
-import { COLORS } from '../../theme';
+import { CARD_SHADOW, COLORS } from '../../theme';
 import {
   InputField,
   PortalShell,
@@ -20,6 +20,7 @@ import {
   useResponsive,
 } from '../../components/UI';
 import ProfileScreen from '../shared/ProfileScreen';
+import { useUrlTab } from '../../utils/webRouter';
 
 const TABS = [
   { key: 'overview', label: 'Overview', icon: 'analytics-outline', activeIcon: 'analytics' },
@@ -44,7 +45,7 @@ const DETAIL_SECTIONS = [
 const SuperAdminPortal = () => {
   const { currentUser, logout } = useAuth();
   const { isDesktop } = useResponsive();
-  const [activeTab, setActiveTab] = useState('overview');
+  const [activeTab, setActiveTab] = useUrlTab('SuperAdmin', TABS, 'overview');
   const [refreshing, setRefreshing] = useState(false);
 
   const [overview, setOverview] = useState({
@@ -278,14 +279,14 @@ const SuperAdminPortal = () => {
           </TouchableOpacity>
         </View>
 
-        <View style={[styles.hero, { backgroundColor: '#F3E8FF', borderColor: '#DDD6FE' }]}>
-          <View style={[styles.heroIcon, { backgroundColor: '#7C3AED' }]}>
-            <Ionicons name="business" size={26} color="#FFF" />
+        <View style={[styles.hero, { backgroundColor: '#FFFFFF', borderColor: COLORS.border }]}>
+          <View style={[styles.heroIcon, { backgroundColor: COLORS.indigoSoft }]}>
+            <Ionicons name="business-outline" size={22} color={COLORS.indigo} />
           </View>
           <View style={{ flex: 1 }}>
             <Text style={styles.heroTitle}>{school.schoolName}</Text>
             <Text style={styles.heroSub}>
-              School ID: {school.schoolId || school._id}
+              Institution ID: {school.schoolId || school._id}
             </Text>
             <Text style={styles.heroSub}>
               Primary Admin: {school.admin?.name || 'N/A'} ({school.admin?.email || 'No email'})
@@ -399,11 +400,11 @@ const SuperAdminPortal = () => {
                 const marksCount = Array.isArray(s.examResult) ? s.examResult.length : 0;
                 return (
                   <View key={s._id} style={[styles.listCard, isDesktop && styles.gridCardDesktop]}>
-                    <View style={[styles.iconPill, { backgroundColor: '#F3E8FF' }]}>
-                      <Text style={{ fontWeight: '800', color: '#6D28D9' }}>{s.rollNum}</Text>
+                    <View style={{ backgroundColor: COLORS.indigoSoft, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 8 }}>
+                      <Text style={{ fontWeight: '700', fontSize: 12, color: COLORS.indigoDark }}>{s.rollNum}</Text>
                     </View>
                     <View style={{ flex: 1 }}>
-                      <Text style={styles.itemTitle}>{s.name} (Roll #{s.rollNum})</Text>
+                      <Text style={styles.itemTitle}>{s.name} ({s.rollNum})</Text>
                       <Text style={styles.itemSub}>Class: {s.sclassName?.sclassName || 'N/A'}</Text>
                       <Text style={styles.itemSub}>
                         Attendance: {presentCount}/{attCount} • Exam scores: {marksCount}
@@ -500,17 +501,18 @@ const SuperAdminPortal = () => {
     >
       {activeTab === 'overview' && (
         <ScrollView
+          showsVerticalScrollIndicator={false}
           contentContainerStyle={[styles.content, isDesktop && styles.contentDesktop]}
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
         >
-          <View style={[styles.hero, { backgroundColor: '#F3E8FF', borderColor: '#DDD6FE' }]}>
-            <View style={[styles.heroIcon, { backgroundColor: '#7C3AED' }]}>
-              <Ionicons name="planet" size={26} color="#FFF" />
+          <View style={[styles.hero, { backgroundColor: '#FFFFFF', borderColor: COLORS.border }]}>
+            <View style={[styles.heroIcon, { backgroundColor: COLORS.indigoSoft }]}>
+              <Ionicons name="layers-outline" size={22} color={COLORS.indigo} />
             </View>
             <View style={{ flex: 1 }}>
-              <Text style={styles.heroTitle}>Study is Food Command Center</Text>
+              <Text style={styles.heroTitle}>Study is Food Platform Control</Text>
               <Text style={styles.heroSub}>
-                Welcome, {currentUser?.name || 'Owner'} • Monitoring {overview.totalSchools} schools platform-wide
+                Signed in as {currentUser?.name || 'Owner'} · Monitoring {overview.totalSchools} institutions
               </Text>
             </View>
           </View>
@@ -604,6 +606,7 @@ const SuperAdminPortal = () => {
 
       {activeTab === 'schools' && (
         <ScrollView
+          showsVerticalScrollIndicator={false}
           contentContainerStyle={[styles.content, isDesktop && styles.contentDesktop]}
           keyboardShouldPersistTaps="handled"
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
@@ -645,8 +648,8 @@ const SuperAdminPortal = () => {
                   {schoolMsg ? <Text style={styles.infoMsg}>{schoolMsg}</Text> : null}
                   <PrimaryButton
                     title="Create School & Admin"
-                    color="#7C3AED"
-                    darkColor="#5B21B6"
+                    color={COLORS.indigo}
+                    darkColor={COLORS.indigoDark}
                     loading={creatingSchool}
                     onPress={handleCreateSchool}
                   />
@@ -697,7 +700,7 @@ const SuperAdminPortal = () => {
       )}
 
       {activeTab === 'users' && (
-        <ScrollView contentContainerStyle={[styles.content, isDesktop && styles.contentDesktop]}>
+        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={[styles.content, isDesktop && styles.contentDesktop]}>
           <Text style={styles.pageTitle}>Platform Users ({filteredUsers.length})</Text>
           <View style={[styles.segRow, isDesktop && { maxWidth: 480 }]}>
             {USER_FILTERS.map((key) => {
@@ -746,6 +749,7 @@ const SuperAdminPortal = () => {
 
       {activeTab === 'permissions' && (
         <ScrollView
+          showsVerticalScrollIndicator={false}
           contentContainerStyle={[styles.content, isDesktop && styles.contentDesktop]}
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
         >
@@ -886,7 +890,7 @@ const SuperAdminPortal = () => {
       )}
 
       {activeTab === 'complains' && (
-        <ScrollView contentContainerStyle={[styles.content, isDesktop && styles.contentDesktop]}>
+        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={[styles.content, isDesktop && styles.contentDesktop]}>
           <View style={[styles.segRow, isDesktop && { maxWidth: 420 }]}>
             {['complains', 'notices'].map((key) => {
               const active = feedbackTab === key;
@@ -967,72 +971,75 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 6,
     backgroundColor: '#FFFFFF',
-    borderWidth: 2,
+    borderWidth: 1,
     borderColor: COLORS.border,
-    paddingHorizontal: 14,
+    paddingHorizontal: 12,
     paddingVertical: 8,
-    borderRadius: 12,
+    borderRadius: 8,
   },
-  backBtnText: { fontSize: 13, fontWeight: '800', color: COLORS.inkSoft },
+  backBtnText: { fontSize: 13, fontWeight: '600', color: COLORS.inkSoft },
   deletePillBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
     backgroundColor: COLORS.coralSoft,
-    paddingHorizontal: 14,
+    paddingHorizontal: 12,
     paddingVertical: 8,
-    borderRadius: 12,
+    borderRadius: 8,
   },
-  deletePillText: { fontSize: 13, fontWeight: '800', color: COLORS.coralDark },
+  deletePillText: { fontSize: 13, fontWeight: '600', color: COLORS.coralDark },
   metaCard: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 20,
-    borderWidth: 2,
+    borderRadius: 12,
+    borderWidth: 1,
     borderColor: COLORS.border,
     padding: 16,
     marginBottom: 14,
+    ...CARD_SHADOW,
   },
   inlineAdminRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 4 },
-  inlineAdminText: { fontSize: 14, fontWeight: '700', color: COLORS.inkSoft },
+  inlineAdminText: { fontSize: 13, fontWeight: '600', color: COLORS.inkSoft },
   detailTabRow: { flexDirection: 'row', gap: 8 },
   detailTabBtn: {
     backgroundColor: '#FFFFFF',
-    borderWidth: 2,
+    borderWidth: 1,
     borderColor: COLORS.border,
     paddingHorizontal: 14,
-    paddingVertical: 9,
-    borderRadius: 12,
+    paddingVertical: 8,
+    borderRadius: 8,
   },
   detailTabBtnActive: {
-    backgroundColor: '#F3E8FF',
-    borderColor: '#7C3AED',
+    backgroundColor: COLORS.indigoSoft,
+    borderColor: COLORS.indigo,
   },
-  detailTabText: { fontSize: 13, fontWeight: '700', color: COLORS.muted },
-  detailTabTextActive: { color: '#5B21B6', fontWeight: '800' },
+  detailTabText: { fontSize: 13, fontWeight: '600', color: COLORS.muted },
+  detailTabTextActive: { color: COLORS.indigoDark, fontWeight: '700' },
   hero: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
-    borderRadius: 22,
-    borderWidth: 2,
+    gap: 14,
+    borderRadius: 12,
+    borderWidth: 1,
     padding: 18,
     marginBottom: 16,
+    ...CARD_SHADOW,
   },
-  heroIcon: { width: 50, height: 50, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
-  heroTitle: { fontSize: 18, fontWeight: '800', color: COLORS.ink },
-  heroSub: { fontSize: 13, fontWeight: '700', color: COLORS.inkSoft, marginTop: 2 },
+  heroIcon: { width: 44, height: 44, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
+  heroTitle: { fontSize: 17, fontWeight: '700', color: COLORS.ink, letterSpacing: -0.2 },
+  heroSub: { fontSize: 13, fontWeight: '500', color: COLORS.muted, marginTop: 2 },
   statsGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', marginBottom: 8 },
   sectionHeaderRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 },
-  pageTitle: { fontSize: 20, fontWeight: '800', color: COLORS.ink, marginBottom: 12 },
-  actionChip: { backgroundColor: '#F3E8FF', paddingHorizontal: 14, paddingVertical: 8, borderRadius: 12 },
-  actionChipText: { fontSize: 12, fontWeight: '800', color: '#6D28D9' },
+  pageTitle: { fontSize: 18, fontWeight: '700', color: COLORS.ink, letterSpacing: -0.2, marginBottom: 12 },
+  actionChip: { backgroundColor: COLORS.indigoSoft, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 8 },
+  actionChipText: { fontSize: 12, fontWeight: '600', color: COLORS.indigoDark },
   schoolCard: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 20,
-    borderWidth: 2,
+    borderRadius: 12,
+    borderWidth: 1,
     borderColor: COLORS.border,
     padding: 16,
     marginBottom: 12,
+    ...CARD_SHADOW,
   },
   schoolCardTop: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 12 },
   metricsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
@@ -1040,43 +1047,45 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.surfaceSoft,
     color: COLORS.inkSoft,
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '600',
     paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 10,
+    paddingVertical: 4,
+    borderRadius: 6,
   },
-  formCard: { backgroundColor: '#FFFFFF', borderRadius: 22, borderWidth: 2, borderColor: COLORS.border, padding: 16, marginBottom: 16 },
-  cardHeading: { fontSize: 16, fontWeight: '800', color: COLORS.ink, marginBottom: 10 },
-  infoMsg: { fontSize: 13, fontWeight: '800', color: '#6D28D9', marginBottom: 10 },
+  formCard: { backgroundColor: '#FFFFFF', borderRadius: 12, borderWidth: 1, borderColor: COLORS.border, padding: 18, marginBottom: 16, ...CARD_SHADOW },
+  cardHeading: { fontSize: 15, fontWeight: '700', color: COLORS.ink, marginBottom: 12 },
+  infoMsg: { fontSize: 13, fontWeight: '600', color: COLORS.indigo, marginBottom: 10 },
   listCard: {
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: '#FFFFFF',
-    borderRadius: 18,
-    borderWidth: 2,
+    borderRadius: 12,
+    borderWidth: 1,
     borderColor: COLORS.border,
     padding: 14,
     marginBottom: 10,
-    gap: 10,
+    gap: 12,
+    ...CARD_SHADOW,
   },
-  iconPill: { width: 38, height: 38, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  itemTitle: { fontSize: 15, fontWeight: '800', color: COLORS.ink },
-  itemSub: { fontSize: 12, fontWeight: '600', color: COLORS.muted, marginTop: 2 },
-  deleteBtn: { width: 36, height: 36, borderRadius: 12, backgroundColor: COLORS.coralSoft, alignItems: 'center', justifyContent: 'center' },
-  emptyCard: { backgroundColor: '#FFFFFF', borderRadius: 20, borderWidth: 2, borderColor: COLORS.border, padding: 24, alignItems: 'center' },
-  emptyText: { fontSize: 14, fontWeight: '700', color: COLORS.muted },
-  segRow: { flexDirection: 'row', backgroundColor: '#F1F5F9', borderRadius: 14, padding: 4, marginBottom: 14, gap: 6 },
-  segBtn: { flex: 1, paddingVertical: 9, borderRadius: 11, alignItems: 'center' },
-  segBtnActive: { backgroundColor: '#FFFFFF' },
-  segText: { fontSize: 13, fontWeight: '700', color: COLORS.muted },
-  segTextActive: { color: '#6D28D9', fontWeight: '800' },
+  iconPill: { width: 36, height: 36, borderRadius: 9, alignItems: 'center', justifyContent: 'center' },
+  itemTitle: { fontSize: 14, fontWeight: '700', color: COLORS.ink },
+  itemSub: { fontSize: 12, fontWeight: '500', color: COLORS.muted, marginTop: 2 },
+  deleteBtn: { width: 34, height: 34, borderRadius: 8, backgroundColor: COLORS.coralSoft, alignItems: 'center', justifyContent: 'center' },
+  emptyCard: { backgroundColor: '#FFFFFF', borderRadius: 12, borderWidth: 1, borderColor: COLORS.border, padding: 24, alignItems: 'center', ...CARD_SHADOW },
+  emptyText: { fontSize: 13, fontWeight: '500', color: COLORS.muted },
+  segRow: { flexDirection: 'row', backgroundColor: '#F1F5F9', borderRadius: 10, padding: 4, marginBottom: 14, gap: 4 },
+  segBtn: { flex: 1, paddingVertical: 8, borderRadius: 8, alignItems: 'center' },
+  segBtnActive: { backgroundColor: '#FFFFFF', ...CARD_SHADOW },
+  segText: { fontSize: 13, fontWeight: '600', color: COLORS.muted },
+  segTextActive: { color: COLORS.indigo, fontWeight: '700' },
   permCard: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 20,
-    borderWidth: 2,
+    borderRadius: 12,
+    borderWidth: 1,
     borderColor: COLORS.border,
     padding: 16,
     marginBottom: 12,
+    ...CARD_SHADOW,
   },
   permHeader: {
     flexDirection: 'row',
@@ -1087,23 +1096,23 @@ const styles = StyleSheet.create({
   },
   statusBadge: {
     paddingHorizontal: 10,
-    paddingVertical: 5,
+    paddingVertical: 4,
     borderRadius: 999,
   },
   statusBadgeText: {
     fontSize: 12,
-    fontWeight: '800',
+    fontWeight: '600',
   },
   reasonBanner: {
     backgroundColor: COLORS.coralSoft,
-    borderRadius: 12,
+    borderRadius: 8,
     padding: 10,
     marginBottom: 10,
   },
   reasonBannerText: {
     color: COLORS.coralDark,
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '600',
   },
   rejectBox: {
     marginTop: 4,
@@ -1120,11 +1129,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 6,
     paddingVertical: 10,
-    borderRadius: 12,
+    borderRadius: 8,
   },
   permActionText: {
     color: '#FFFFFF',
     fontSize: 13,
-    fontWeight: '800',
+    fontWeight: '600',
   },
 });

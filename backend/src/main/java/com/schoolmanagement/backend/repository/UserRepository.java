@@ -20,11 +20,11 @@ public interface UserRepository extends MongoRepository<UserDocument, String> {
     List<UserDocument> findByTeachSclassAndRole(String teachSclass, String role);
 
     Optional<UserDocument> findByRollNumAndSchoolAndSclassNameAndRole(
-            Integer rollNum, String school, String sclassName, String role
+            String rollNum, String school, String sclassName, String role
     );
 
     @Query("{ 'role': 'Student', 'rollNum': ?0, $or: [ { 'school': ?1 }, { 'schoolId': ?1 } ] }")
-    List<UserDocument> findStudentsByRollNumAndSchool(Integer rollNum, String schoolOrSchoolId);
+    List<UserDocument> findStudentsByRollNumAndSchool(String rollNum, String schoolOrSchoolId);
 
-    List<UserDocument> findByRollNumAndRole(Integer rollNum, String role);
+    List<UserDocument> findByRollNumAndRole(String rollNum, String role);
 }

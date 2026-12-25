@@ -47,6 +47,7 @@ public class TeacherController {
     public ResponseEntity<?> teacherRegister(@RequestBody Map<String, Object> body) {
         String name = SchoolService.firstNonBlank(body, "name");
         String email = SchoolService.firstNonBlank(body, "email");
+        String mobileNumber = SchoolService.firstNonBlank(body, "mobileNumber", "mobile");
         String password = SchoolService.firstNonBlank(body, "password");
         String schoolRef = SchoolService.firstNonBlank(body, "school", "adminID", "schoolId");
         String teachSubject = SchoolService.firstNonBlank(body, "teachSubject");
@@ -56,22 +57,59 @@ public class TeacherController {
         if (optSchool.isEmpty()) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("message", "School not found"));
         }
+        if (email == null || email.isBlank()) {
+            return ResponseEntity.ok(Map.of("message", "Email address is required"));
+        }
         if (userRepository.findByEmail(email).isPresent()) {
             return ResponseEntity.ok(Map.of("message", "Email already exists"));
         }
-
         SchoolDocument school = optSchool.get();
+
+        List<UserDocument.SubjectAssignmentItem> assignments = new ArrayList<>();
+        Object rawAssignments = body.get("subjectAssignments");
+        if (rawAssignments instanceof List<?> list) {
+            for (Object o : list) {
+                if (!(o instanceof Map<?, ?> map)) continue;
+                @SuppressWarnings("unchecked")
+                Map<String, Object> m = (Map<String, Object>) map;
+                String subjName = SchoolService.firstNonBlank(m, "subjectName", "subject");
+                String subjId = SchoolService.firstNonBlank(m, "subjectId");
+                String gradeName = SchoolService.firstNonBlank(m, "gradeName", "className");
+                String classId = SchoolService.firstNonBlank(m, "classId");
+                String secLabel = SchoolService.firstNonBlank(m, "sectionLabel", "section");
+                if (subjName == null && subjId == null && gradeName == null && classId == null) continue;
+                UserDocument.SubjectAssignmentItem item = new UserDocument.SubjectAssignmentItem();
+                item.setSubjectName(subjName);
+                item.setSubjectId(subjId);
+                item.setGradeName(gradeName);
+                item.setClassId(classId);
+                item.setSectionLabel(secLabel);
+                assignments.add(item);
+
+                if (teachSclass == null && classId != null) {
+                    teachSclass = classId;
+                }
+                if (teachSubject == null && subjId != null) {
+                    teachSubject = subjId;
+                }
+            }
+        }
+
         Instant now = Instant.now();
 
         UserDocument teacher = new UserDocument();
         teacher.setName(name);
         teacher.setEmail(email);
+        teacher.setMobileNumber(mobileNumber);
         teacher.setPassword(passwordEncoder.encode(password));
         teacher.setRole("Teacher");
         teacher.setSchool(school.getId());
         teacher.setSchoolId(school.getSchoolId());
         teacher.setTeachSubject(teachSubject);
         teacher.setTeachSclass(teachSclass);
+        if (!assignments.isEmpty()) {
+            teacher.setAssignedSubjects(assignments);
+        }
         teacher.setAttendance(new ArrayList<>());
         teacher.setCreatedAt(now);
         teacher.setUpdatedAt(now);
@@ -84,8 +122,13 @@ public class TeacherController {
             schoolRepository.save(school);
         }
 
-        if (teachSubject != null) {
-            subjectRepository.findById(teachSubject).ifPresent(sub -> {
+        Set<String> subjectIdsToLink = new LinkedHashSet<>();
+        if (teachSubject != null) subjectIdsToLink.add(teachSubject);
+        for (UserDocument.SubjectAssignmentItem item : assignments) {
+            if (item.getSubjectId() != null) subjectIdsToLink.add(item.getSubjectId());
+        }
+        for (String subId : subjectIdsToLink) {
+            subjectRepository.findById(subId).ifPresent(sub -> {
                 sub.setTeacher(saved.getId());
                 sub.setUpdatedAt(now);
                 subjectRepository.save(sub);

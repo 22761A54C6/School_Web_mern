@@ -3,7 +3,9 @@ package com.schoolmanagement.backend.controller;
 import com.schoolmanagement.backend.model.SchoolDocument;
 import com.schoolmanagement.backend.model.SubjectDocument;
 import com.schoolmanagement.backend.model.UserDocument;
+import com.schoolmanagement.backend.repository.FeeInvoiceRepository;
 import com.schoolmanagement.backend.repository.SchoolRepository;
+import com.schoolmanagement.backend.repository.StudentRecordRepository;
 import com.schoolmanagement.backend.repository.SubjectRepository;
 import com.schoolmanagement.backend.repository.UserRepository;
 import com.schoolmanagement.backend.security.JwtService;
@@ -24,6 +26,8 @@ public class StudentController {
     private final UserRepository userRepository;
     private final SubjectRepository subjectRepository;
     private final SchoolRepository schoolRepository;
+    private final FeeInvoiceRepository feeInvoiceRepository;
+    private final StudentRecordRepository studentRecordRepository;
     private final SchoolService schoolService;
     private final BCryptPasswordEncoder passwordEncoder;
     private final JwtService jwtService;
@@ -32,6 +36,8 @@ public class StudentController {
             UserRepository userRepository,
             SubjectRepository subjectRepository,
             SchoolRepository schoolRepository,
+            FeeInvoiceRepository feeInvoiceRepository,
+            StudentRecordRepository studentRecordRepository,
             SchoolService schoolService,
             BCryptPasswordEncoder passwordEncoder,
             JwtService jwtService
@@ -39,6 +45,8 @@ public class StudentController {
         this.userRepository = userRepository;
         this.subjectRepository = subjectRepository;
         this.schoolRepository = schoolRepository;
+        this.feeInvoiceRepository = feeInvoiceRepository;
+        this.studentRecordRepository = studentRecordRepository;
         this.schoolService = schoolService;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
@@ -53,19 +61,31 @@ public class StudentController {
         }
 
         SchoolDocument school = optSchool.get();
-        Integer rollNum = parseInteger(body.get("rollNum"));
         String sclassName = SchoolService.firstNonBlank(body, "sclassName");
+        String rawRoll = SchoolService.firstNonBlank(body, "rollNum");
+        String rollNum = rawRoll != null ? rawRoll.trim().toUpperCase(Locale.ROOT) : null;
+
+        if (rollNum == null || rollNum.isBlank()) {
+            return ResponseEntity.ok(Map.of("message", "Roll Number is required"));
+        }
 
         if (userRepository.findByRollNumAndSchoolAndSclassNameAndRole(rollNum, school.getId(), sclassName, "Student").isPresent()) {
             return ResponseEntity.ok(Map.of("message", "Roll Number already exists"));
         }
 
         String name = SchoolService.firstNonBlank(body, "name");
+        String fatherName = SchoolService.firstNonBlank(body, "fatherName", "father");
+        String motherName = SchoolService.firstNonBlank(body, "motherName", "mother");
         String rawPassword = SchoolService.firstNonBlank(body, "password");
+        String mobileNumber = SchoolService.firstNonBlank(body, "mobileNumber", "mobile");
+
         Instant now = Instant.now();
 
         UserDocument student = new UserDocument();
         student.setName(name);
+        student.setFatherName(fatherName);
+        student.setMotherName(motherName);
+        student.setMobileNumber(mobileNumber);
         student.setRollNum(rollNum);
         student.setPassword(passwordEncoder.encode(rawPassword));
         student.setRole("Student");
@@ -89,7 +109,8 @@ public class StudentController {
 
     @PostMapping("/StudentLogin")
     public ResponseEntity<?> studentLogin(@RequestBody Map<String, Object> body) {
-        Integer rollNum = parseInteger(body.get("rollNum"));
+        String rawRoll = SchoolService.firstNonBlank(body, "rollNum");
+        String rollNum = rawRoll != null ? rawRoll.trim().toUpperCase(Locale.ROOT) : null;
         String studentName = SchoolService.firstNonBlank(body, "studentName");
         String password = SchoolService.firstNonBlank(body, "password");
         String selectedSchool = SchoolService.firstNonBlank(body, "schoolId", "school");
@@ -102,6 +123,17 @@ public class StudentController {
                 ? userRepository.findStudentsByRollNumAndSchool(rollNum, selectedSchool)
                 : userRepository.findByRollNumAndRole(rollNum, "Student");
 
+        if (candidates.isEmpty()) {
+            List<UserDocument> pool = selectedSchool != null
+                    ? userRepository.findByRole("Student").stream()
+                            .filter(s -> selectedSchool.equals(s.getSchool()) || selectedSchool.equals(s.getSchoolId()))
+                            .toList()
+                    : userRepository.findByRole("Student");
+            candidates = pool.stream()
+                    .filter(s -> s.getRollNum() != null && rollNum.equalsIgnoreCase(String.valueOf(s.getRollNum()).trim()))
+                    .toList();
+        }
+
         if (studentName != null) {
             candidates = candidates.stream()
                     .filter(s -> studentName.equals(s.getName()))
@@ -109,7 +141,9 @@ public class StudentController {
         }
 
         if (candidates.isEmpty() && selectedSchool != null) {
-            List<UserDocument> anySchool = userRepository.findByRollNumAndRole(rollNum, "Student");
+            List<UserDocument> anySchool = userRepository.findByRole("Student").stream()
+                    .filter(s -> s.getRollNum() != null && rollNum.equalsIgnoreCase(String.valueOf(s.getRollNum()).trim()))
+                    .toList();
             if (studentName != null) {
                 anySchool = anySchool.stream().filter(s -> studentName.equals(s.getName())).toList();
             }
@@ -165,6 +199,8 @@ public class StudentController {
         }
         UserDocument stu = opt.get();
         userRepository.deleteById(id);
+        feeInvoiceRepository.deleteByStudentId(id);
+        studentRecordRepository.deleteByStudentId(id);
         if (stu.getSchool() != null) {
             schoolRepository.findById(stu.getSchool()).ifPresent(sch -> {
                 sch.getRoles().getStudents().removeIf(id::equals);
@@ -185,6 +221,8 @@ public class StudentController {
         Set<String> ids = new HashSet<>();
         students.forEach(s -> ids.add(s.getId()));
         userRepository.deleteAll(students);
+        feeInvoiceRepository.deleteBySchool(schoolId);
+        studentRecordRepository.deleteBySchool(schoolId);
         schoolRepository.findById(schoolId).ifPresent(sch -> {
             sch.getRoles().getStudents().removeIf(ids::contains);
             sch.setUpdatedAt(Instant.now());
@@ -220,7 +258,13 @@ public class StudentController {
     public ResponseEntity<?> updateStudent(@PathVariable String id, @RequestBody Map<String, Object> body) {
         return userRepository.findById(id).filter(u -> "Student".equals(u.getRole())).map(stu -> {
             if (body.containsKey("name")) stu.setName(SchoolService.firstNonBlank(body, "name"));
-            if (body.containsKey("rollNum")) stu.setRollNum(parseInteger(body.get("rollNum")));
+            if (body.containsKey("fatherName")) stu.setFatherName(SchoolService.firstNonBlank(body, "fatherName"));
+            if (body.containsKey("motherName")) stu.setMotherName(SchoolService.firstNonBlank(body, "motherName"));
+            if (body.containsKey("mobileNumber")) stu.setMobileNumber(SchoolService.firstNonBlank(body, "mobileNumber"));
+            if (body.containsKey("rollNum")) {
+                String updatedRoll = SchoolService.firstNonBlank(body, "rollNum");
+                if (updatedRoll != null) stu.setRollNum(updatedRoll.trim().toUpperCase(Locale.ROOT));
+            }
             if (body.containsKey("sclassName")) stu.setSclassName(SchoolService.firstNonBlank(body, "sclassName"));
             String newPw = SchoolService.firstNonBlank(body, "password");
             if (newPw != null) stu.setPassword(passwordEncoder.encode(newPw));

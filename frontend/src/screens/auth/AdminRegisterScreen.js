@@ -1,10 +1,28 @@
 import React, { useState } from 'react';
-import { ScrollView, View, Text, TouchableOpacity, StyleSheet } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../../context/AuthContext';
 import { COLORS } from '../../theme';
 import { InputField, PrimaryButton } from '../../components/UI';
+import AuthShell from '../../components/AuthShell';
+
+const ONBOARDING_HIGHLIGHTS = [
+  {
+    icon: 'document-text-outline',
+    title: '1. Submit School Profile',
+    desc: 'Register your institution name and primary administrator credentials.',
+  },
+  {
+    icon: 'checkmark-done-outline',
+    title: '2. SuperAdmin Verification',
+    desc: 'Platform operators review and approve new institution requests promptly.',
+  },
+  {
+    icon: 'rocket-outline',
+    title: '3. Provision Campus Roster',
+    desc: 'Once approved, create classes, subjects, teacher accounts, and student IDs.',
+  },
+];
 
 const AdminRegisterScreen = ({ onBackHome, onOpenLogin }) => {
   const { registerAdmin } = useAuth();
@@ -22,7 +40,7 @@ const AdminRegisterScreen = ({ onBackHome, onOpenLogin }) => {
   const handleRegister = async () => {
     setErrorMsg('');
     if (!name.trim() || !schoolName.trim() || !email.trim() || !password) {
-      setErrorMsg('Please fill out all fields.');
+      setErrorMsg('Please fill out all required fields.');
       return;
     }
     setLoading(true);
@@ -53,157 +71,166 @@ const AdminRegisterScreen = ({ onBackHome, onOpenLogin }) => {
   };
 
   return (
-    <SafeAreaView style={styles.safe}>
-      <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
-        <TouchableOpacity style={styles.backBtn} onPress={onBackHome}>
-          <Ionicons name="arrow-back" size={18} color={COLORS.inkSoft} />
-          <Text style={styles.backBtnText}>Back to Home</Text>
-        </TouchableOpacity>
-
-        <View style={styles.card}>
-          <View style={styles.badge}>
-            <Ionicons name="school" size={28} color="#FFF" />
-          </View>
-          <Text style={styles.title}>Create Your School</Text>
-          <Text style={styles.subtitle}>Set up your Study is Food admin account in seconds.</Text>
-
-          {errorMsg ? (
-            <View style={styles.errorBanner}>
-              <Ionicons name="alert-circle" size={18} color={COLORS.coralDark} />
-              <Text style={styles.errorBannerText}>{errorMsg}</Text>
-            </View>
-          ) : null}
-
-          {pendingInfo ? (
-            <View style={styles.pendingBox}>
-              <Ionicons name="time-outline" size={34} color={COLORS.sunnyDark} />
-              <Text style={styles.pendingTitle}>Waiting for SuperAdmin Approval</Text>
-              <Text style={styles.pendingCopy}>
-                {pendingInfo.message ||
-                  `${pendingInfo.schoolName} was registered and is pending platform review. You will be able to sign in once approved.`}
-              </Text>
-              <PrimaryButton
-                title="Go to Sign In"
-                color={COLORS.indigo}
-                darkColor={COLORS.indigoDark}
-                onPress={onOpenLogin}
-                style={{ width: '100%', marginTop: 12 }}
-              />
-            </View>
-          ) : (
-            <>
-              <InputField
-                label="Admin Full Name"
-                value={name}
-                onChangeText={setName}
-                placeholder="Enter your full name"
-              />
-              <InputField
-                label="School Name"
-                value={schoolName}
-                onChangeText={setSchoolName}
-                placeholder="Enter school name"
-              />
-              <InputField
-                label="Email Address"
-                value={email}
-                onChangeText={setEmail}
-                placeholder="Enter email address"
-                keyboardType="email-address"
-              />
-              <InputField
-                label="Password"
-                value={password}
-                onChangeText={setPassword}
-                placeholder="Create password"
-                secureTextEntry={!showPassword}
-                rightIcon={showPassword ? 'eye' : 'eye-off'}
-                onRightIconPress={() => setShowPassword((v) => !v)}
-              />
-
-              <PrimaryButton
-                title="Register School"
-                color={COLORS.indigo}
-                darkColor={COLORS.indigoDark}
-                loading={loading}
-                onPress={handleRegister}
-                style={{ width: '100%', marginTop: 6 }}
-              />
-            </>
-          )}
-
-          <View style={styles.footerRow}>
-            <Text style={styles.footerLabel}>Already have an account?</Text>
-            <TouchableOpacity style={styles.loginChip} onPress={onOpenLogin}>
-              <Text style={styles.loginChipText}>Sign In Here</Text>
-            </TouchableOpacity>
-          </View>
+    <AuthShell
+      badgeLabel="INSTITUTION ONBOARDING"
+      headline="Launch your institution on Study is Food."
+      summary="Set up a dedicated academic operations portal for your administrators, faculty, and students."
+      highlights={ONBOARDING_HIGHLIGHTS}
+      securityNote="All new institution registrations undergo platform verification before activation."
+      accentColor={COLORS.indigo}
+      onBackHome={onBackHome}
+    >
+      <View style={styles.formHeader}>
+        <View style={styles.badge}>
+          <Ionicons name="business-outline" size={14} color={COLORS.indigoDark} />
+          <Text style={styles.badgeText}>INSTITUTION REGISTRATION</Text>
         </View>
-      </ScrollView>
-    </SafeAreaView>
+        <Text style={styles.title}>Register your institution</Text>
+        <Text style={styles.subtitle}>
+          Create an administrator account for SuperAdmin verification.
+        </Text>
+      </View>
+
+      {errorMsg ? (
+        <View style={styles.errorBanner}>
+          <Ionicons name="alert-circle" size={17} color={COLORS.coralDark} />
+          <Text style={styles.errorBannerText}>{errorMsg}</Text>
+        </View>
+      ) : null}
+
+      {pendingInfo ? (
+        <View style={styles.pendingBox}>
+          <Ionicons name="time-outline" size={30} color={COLORS.sunnyDark} />
+          <Text style={styles.pendingTitle}>Awaiting SuperAdmin Approval</Text>
+          <Text style={styles.pendingCopy}>
+            {pendingInfo.message ||
+              `${pendingInfo.schoolName} was registered and is pending platform review. You will be able to sign in once approved.`}
+          </Text>
+          <PrimaryButton
+            title="Proceed to Sign In"
+            color={COLORS.indigo}
+            darkColor={COLORS.indigoDark}
+            onPress={onOpenLogin}
+            style={{ width: '100%', marginTop: 14 }}
+          />
+        </View>
+      ) : (
+        <>
+          <InputField
+            label="Administrator Full Name"
+            value={name}
+            onChangeText={setName}
+            placeholder="e.g. Dr. Ramesh Kumar"
+          />
+          <InputField
+            label="Institution / School Name"
+            value={schoolName}
+            onChangeText={setSchoolName}
+            placeholder="e.g. Siddardha High School"
+          />
+          <InputField
+            label="Work Email Address"
+            value={email}
+            onChangeText={setEmail}
+            placeholder="admin@institution.edu"
+            keyboardType="email-address"
+          />
+          <InputField
+            label="Password"
+            value={password}
+            onChangeText={setPassword}
+            placeholder="Create a secure password"
+            secureTextEntry={!showPassword}
+            rightIcon={showPassword ? 'eye' : 'eye-off'}
+            onRightIconPress={() => setShowPassword((v) => !v)}
+          />
+
+          <PrimaryButton
+            title="Submit Institution Registration"
+            color={COLORS.indigo}
+            darkColor={COLORS.indigoDark}
+            loading={loading}
+            onPress={handleRegister}
+            style={{ width: '100%', marginTop: 4 }}
+          />
+        </>
+      )}
+
+      <View style={styles.footerRow}>
+        <Text style={styles.footerLabel}>Already have an approved account?</Text>
+        <TouchableOpacity style={styles.loginChip} onPress={onOpenLogin}>
+          <Text style={styles.loginChipText}>Sign In</Text>
+          <Ionicons name="arrow-forward" size={13} color={COLORS.skyDark} />
+        </TouchableOpacity>
+      </View>
+    </AuthShell>
   );
 };
 
 export default AdminRegisterScreen;
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: COLORS.bg },
-  container: { flexGrow: 1, justifyContent: 'center', padding: 20, paddingBottom: 36, maxWidth: 500, width: '100%', alignSelf: 'center' },
-  backBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    alignSelf: 'flex-start',
-    gap: 6,
-    backgroundColor: '#FFFFFF',
-    borderWidth: 2,
-    borderColor: COLORS.border,
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderRadius: 12,
-    marginBottom: 16,
-  },
-  backBtnText: { fontSize: 13, fontWeight: '800', color: COLORS.inkSoft },
-  card: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 28,
-    borderWidth: 2,
-    borderColor: COLORS.border,
-    padding: 24,
-    alignItems: 'center',
+  formHeader: {
+    marginBottom: 18,
   },
   badge: {
-    width: 60,
-    height: 60,
-    borderRadius: 20,
-    backgroundColor: COLORS.indigo,
+    alignSelf: 'flex-start',
+    flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
+    gap: 6,
+    backgroundColor: COLORS.indigoSoft,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 6,
     marginBottom: 12,
   },
-  title: { fontSize: 25, fontWeight: '800', color: COLORS.ink, marginBottom: 4 },
-  subtitle: { fontSize: 14, color: COLORS.muted, fontWeight: '600', textAlign: 'center', marginBottom: 18 },
+  badgeText: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: COLORS.indigoDark,
+    letterSpacing: 0.6,
+  },
+  title: {
+    fontSize: 22,
+    fontWeight: '700',
+    color: COLORS.ink,
+    letterSpacing: -0.35,
+    marginBottom: 4,
+  },
+  subtitle: {
+    fontSize: 13.5,
+    color: COLORS.muted,
+    lineHeight: 19,
+  },
   errorBanner: {
-    width: '100%',
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
     backgroundColor: COLORS.coralSoft,
+    borderWidth: 1,
+    borderColor: '#FECACA',
     padding: 10,
-    borderRadius: 12,
-    marginBottom: 12,
+    borderRadius: 8,
+    marginBottom: 14,
   },
-  errorBannerText: { color: COLORS.coralDark, fontSize: 13, fontWeight: '700', flex: 1 },
+  errorBannerText: {
+    color: COLORS.coralDark,
+    fontSize: 13,
+    fontWeight: '600',
+    flex: 1,
+  },
   pendingBox: {
-    width: '100%',
     alignItems: 'center',
     backgroundColor: COLORS.sunnySoft,
-    borderRadius: 18,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#FDE68A',
     padding: 18,
     marginBottom: 8,
   },
   pendingTitle: {
-    fontSize: 16,
-    fontWeight: '800',
+    fontSize: 15,
+    fontWeight: '700',
     color: '#92400E',
     marginTop: 8,
     marginBottom: 4,
@@ -211,16 +238,15 @@ const styles = StyleSheet.create({
   },
   pendingCopy: {
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#78350F',
     textAlign: 'center',
     lineHeight: 19,
   },
   footerRow: {
-    width: '100%',
-    marginTop: 20,
+    marginTop: 18,
     paddingTop: 16,
-    borderTopWidth: 2,
+    borderTopWidth: 1,
     borderTopColor: '#F1F5F9',
     flexDirection: 'row',
     alignItems: 'center',
@@ -228,12 +254,23 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     gap: 8,
   },
-  footerLabel: { fontSize: 13, color: COLORS.muted, fontWeight: '600' },
-  loginChip: {
-    backgroundColor: COLORS.skySoft,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 10,
+  footerLabel: {
+    fontSize: 12.5,
+    color: COLORS.muted,
+    fontWeight: '500',
   },
-  loginChipText: { color: COLORS.skyDark, fontSize: 12, fontWeight: '800' },
+  loginChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: COLORS.skySoft,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 6,
+  },
+  loginChipText: {
+    color: COLORS.skyDark,
+    fontSize: 12.5,
+    fontWeight: '600',
+  },
 });

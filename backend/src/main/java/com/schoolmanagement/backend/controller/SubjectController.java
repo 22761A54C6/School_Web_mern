@@ -141,6 +141,41 @@ public class SubjectController {
         return ResponseEntity.ok(deleted);
     }
 
+    @PostMapping("/Subjects/BulkDelete")
+    public ResponseEntity<?> bulkDeleteSubjects(@RequestBody Map<String, Object> body) {
+        String schoolRef = SchoolService.firstNonBlank(body, "adminID", "school", "schoolId");
+        String schoolId = schoolRef != null ? schoolService.resolveSchoolId(schoolRef) : null;
+        Object rawIds = body.get("subjectIds");
+        if (!(rawIds instanceof List<?> idList) || idList.isEmpty()) {
+            return ResponseEntity.ok(Map.of("message", "Select at least one subject to delete"));
+        }
+
+        Set<String> targetIds = new HashSet<>();
+        for (Object item : idList) {
+            if (item != null) {
+                String trimmed = String.valueOf(item).trim();
+                if (!trimmed.isEmpty()) targetIds.add(trimmed);
+            }
+        }
+        if (targetIds.isEmpty()) {
+            return ResponseEntity.ok(Map.of("message", "Select at least one subject to delete"));
+        }
+
+        List<SubjectDocument> matched = subjectRepository.findAllById(targetIds).stream()
+                .filter(sub -> schoolId == null || schoolId.equals(sub.getSchool()))
+                .toList();
+        if (matched.isEmpty()) {
+            return ResponseEntity.ok(Map.of("deletedCount", 0));
+        }
+
+        Set<String> deletedIds = new HashSet<>();
+        matched.forEach(s -> deletedIds.add(s.getId()));
+        subjectRepository.deleteAll(matched);
+        clearTeachersAndStudentsForSubjects(deletedIds, schoolId, null);
+
+        return ResponseEntity.ok(Map.of("deletedCount", matched.size()));
+    }
+
     @DeleteMapping("/Subjects/{id}")
     public ResponseEntity<?> deleteSubjects(@PathVariable String id) {
         String schoolId = schoolService.resolveSchoolId(id);

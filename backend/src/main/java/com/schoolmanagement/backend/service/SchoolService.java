@@ -102,9 +102,13 @@ public class SchoolService {
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("_id", stu.getId());
         m.put("name", stu.getName());
+        if (stu.getFatherName() != null) m.put("fatherName", stu.getFatherName());
+        if (stu.getMotherName() != null) m.put("motherName", stu.getMotherName());
+        if (stu.getMobileNumber() != null) m.put("mobileNumber", stu.getMobileNumber());
         m.put("rollNum", stu.getRollNum());
         m.put("role", stu.getRole());
         m.put("schoolId", stu.getSchoolId());
+        if (stu.getCreatedAt() != null) m.put("createdAt", stu.getCreatedAt());
 
         Map<String, Object> sch = schoolSummary(stu.getSchool());
         m.put("school", sch != null ? sch : stu.getSchool());
@@ -142,6 +146,9 @@ public class SchoolService {
         m.put("_id", teacher.getId());
         m.put("name", teacher.getName());
         m.put("email", teacher.getEmail());
+        if (teacher.getMobileNumber() != null) m.put("mobileNumber", teacher.getMobileNumber());
+        if (teacher.getAssignedSubjects() != null) m.put("assignedSubjects", teacher.getAssignedSubjects());
+        if (teacher.getCreatedAt() != null) m.put("createdAt", teacher.getCreatedAt());
         m.put("role", teacher.getRole());
         m.put("schoolId", teacher.getSchoolId());
 

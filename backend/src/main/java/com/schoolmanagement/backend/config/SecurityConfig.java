@@ -83,10 +83,21 @@ public class SecurityConfig {
                                 "/ClassSubjects/**",
                                 "/Subject/**",
                                 "/Student/**",
-                                "/NoticeList/**"
+                                "/NoticeList/**",
+                                "/StudentRules/Config/**",
+                                "/StudentRules/My/**",
+                                "/Fees/Student/**"
                         ).authenticated()
-                        .requestMatchers(HttpMethod.POST, "/ComplainCreate").authenticated()
+                        .requestMatchers(HttpMethod.POST, "/ComplainCreate", "/StudentRules/Leave", "/Fees/Pay/**").authenticated()
                         .requestMatchers(HttpMethod.PUT, "/Student/**").authenticated()
+                        .requestMatchers(HttpMethod.GET, "/StudentRules/Records/**").hasAnyRole("ADMIN", "TEACHER")
+                        .requestMatchers(HttpMethod.GET, "/Fees/School/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/StudentRules/Warning").hasAnyRole("ADMIN", "TEACHER")
+                        .requestMatchers(HttpMethod.POST, "/Fees/Create", "/StudentRules/Calendar/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PUT, "/StudentRules/Record/**").hasAnyRole("ADMIN", "TEACHER")
+                        .requestMatchers(HttpMethod.DELETE, "/StudentRules/Record/**").hasAnyRole("ADMIN", "TEACHER")
+                        .requestMatchers(HttpMethod.DELETE, "/Fees/**", "/StudentRules/Calendar/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PUT, "/StudentRules/Config/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.PUT,
                                 "/UpdateExamResult/**",
                                 "/StudentAttendance/**",
@@ -97,13 +108,16 @@ public class SecurityConfig {
                         ).hasAnyRole("ADMIN", "TEACHER")
                         .requestMatchers(HttpMethod.POST,
                                 "/SclassCreate",
+                                "/SclassSetup",
+                                "/Sclasses/BulkDelete",
                                 "/SubjectCreate",
+                                "/Subjects/BulkDelete",
                                 "/StudentReg",
                                 "/TeacherReg",
                                 "/TeacherAttendance/**",
                                 "/NoticeCreate"
                         ).hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.PUT, "/TeacherSubject", "/Notice/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PUT, "/TeacherSubject", "/Notice/**", "/Sclass/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.DELETE,
                                 "/Sclass/**", "/Sclasses/**",
                                 "/Subject/**", "/Subjects/**", "/SubjectsClass/**",

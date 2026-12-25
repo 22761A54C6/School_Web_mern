@@ -35,6 +35,9 @@ public class UserDocument {
     // Admin & Teacher
     private String email;
 
+    // Student & Teacher Profile Contact
+    private String mobileNumber;
+
     // Admin
     private String schoolName;
     private String approvalStatus; // Pending | Approved | Rejected
@@ -42,14 +45,36 @@ public class UserDocument {
     private Instant reviewedAt;
 
     // Student
-    private Integer rollNum;
+    private String rollNum;
     private String sclassName;
+    private String fatherName;
+    private String motherName;
     private List<ExamResultItem> examResult;
     private List<AttendanceItem> attendance;
 
     // Teacher
     private String teachSubject;
     private String teachSclass;
+    private List<SubjectAssignmentItem> assignedSubjects;
+
+    public static class SubjectAssignmentItem {
+        private String subjectName;
+        private String subjectId;
+        private String gradeName;
+        private String classId;
+        private String sectionLabel;
+
+        public String getSubjectName() { return subjectName; }
+        public void setSubjectName(String subjectName) { this.subjectName = subjectName; }
+        public String getSubjectId() { return subjectId; }
+        public void setSubjectId(String subjectId) { this.subjectId = subjectId; }
+        public String getGradeName() { return gradeName; }
+        public void setGradeName(String gradeName) { this.gradeName = gradeName; }
+        public String getClassId() { return classId; }
+        public void setClassId(String classId) { this.classId = classId; }
+        public String getSectionLabel() { return sectionLabel; }
+        public void setSectionLabel(String sectionLabel) { this.sectionLabel = sectionLabel; }
+    }
 
     private Instant createdAt;
     private Instant updatedAt;
@@ -99,10 +124,14 @@ public class UserDocument {
     public void setEmail(String email) { this.email = email; }
     public String getSchoolName() { return schoolName; }
     public void setSchoolName(String schoolName) { this.schoolName = schoolName; }
-    public Integer getRollNum() { return rollNum; }
-    public void setRollNum(Integer rollNum) { this.rollNum = rollNum; }
+    public String getRollNum() { return rollNum; }
+    public void setRollNum(String rollNum) { this.rollNum = rollNum; }
     public String getSclassName() { return sclassName; }
     public void setSclassName(String sclassName) { this.sclassName = sclassName; }
+    public String getFatherName() { return fatherName; }
+    public void setFatherName(String fatherName) { this.fatherName = fatherName; }
+    public String getMotherName() { return motherName; }
+    public void setMotherName(String motherName) { this.motherName = motherName; }
     public List<ExamResultItem> getExamResult() { return examResult; }
     public void setExamResult(List<ExamResultItem> examResult) { this.examResult = examResult; }
     public List<AttendanceItem> getAttendance() { return attendance; }
@@ -119,6 +148,10 @@ public class UserDocument {
     public void setTeachSubject(String teachSubject) { this.teachSubject = teachSubject; }
     public String getTeachSclass() { return teachSclass; }
     public void setTeachSclass(String teachSclass) { this.teachSclass = teachSclass; }
+    public String getMobileNumber() { return mobileNumber; }
+    public void setMobileNumber(String mobileNumber) { this.mobileNumber = mobileNumber; }
+    public List<SubjectAssignmentItem> getAssignedSubjects() { return assignedSubjects; }
+    public void setAssignedSubjects(List<SubjectAssignmentItem> assignedSubjects) { this.assignedSubjects = assignedSubjects; }
     public Instant getCreatedAt() { return createdAt; }
     public void setCreatedAt(Instant createdAt) { this.createdAt = createdAt; }
     public Instant getUpdatedAt() { return updatedAt; }

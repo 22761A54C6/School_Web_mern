@@ -2,7 +2,7 @@ import React from 'react';
 import { ScrollView, View, Text, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../../context/AuthContext';
-import { COLORS, ROLE_THEME } from '../../theme';
+import { CARD_SHADOW, COLORS, ROLE_THEME } from '../../theme';
 import { PrimaryButton } from '../../components/UI';
 
 const ProfileScreen = () => {
@@ -13,6 +13,9 @@ const ProfileScreen = () => {
 
   const rows = [
     { label: 'Full Name', value: currentUser?.name, icon: 'person-outline' },
+    currentUser?.fatherName ? { label: 'Father Name', value: currentUser.fatherName, icon: 'people-outline' } : null,
+    currentUser?.motherName ? { label: 'Mother Name', value: currentUser.motherName, icon: 'people-outline' } : null,
+    currentUser?.mobileNumber ? { label: currentRole === 'Student' ? 'Parent Mobile Number' : 'Mobile Number', value: currentUser.mobileNumber, icon: 'call-outline' } : null,
     { label: 'Role', value: currentRole, icon: 'shield-checkmark-outline' },
     { label: 'School', value: schoolName, icon: 'business-outline' },
     currentUser?.email ? { label: 'Email', value: currentUser.email, icon: 'mail-outline' } : null,
@@ -32,7 +35,7 @@ const ProfileScreen = () => {
   ].filter(Boolean);
 
   return (
-    <ScrollView contentContainerStyle={styles.container}>
+    <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.container}>
       <View style={styles.hero}>
         <View style={[styles.avatar, { backgroundColor: theme.accent }]}>
           <Text style={styles.avatarText}>
@@ -76,32 +79,34 @@ const styles = StyleSheet.create({
   container: { padding: 24, paddingBottom: 32, maxWidth: 760, width: '100%', alignSelf: 'center' },
   hero: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 24,
-    borderWidth: 2,
+    borderRadius: 14,
+    borderWidth: 1,
     borderColor: COLORS.border,
     padding: 24,
     alignItems: 'center',
     marginBottom: 16,
+    ...CARD_SHADOW,
   },
   avatar: {
-    width: 72,
-    height: 72,
-    borderRadius: 24,
+    width: 64,
+    height: 64,
+    borderRadius: 16,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 10,
+    marginBottom: 12,
   },
-  avatarText: { color: '#FFF', fontSize: 30, fontWeight: '800' },
-  name: { fontSize: 22, fontWeight: '800', color: COLORS.ink, marginBottom: 6 },
-  badge: { paddingHorizontal: 14, paddingVertical: 5, borderRadius: 999 },
-  badgeText: { fontSize: 12, fontWeight: '800' },
+  avatarText: { color: '#FFF', fontSize: 26, fontWeight: '700' },
+  name: { fontSize: 20, fontWeight: '700', color: COLORS.ink, marginBottom: 6 },
+  badge: { paddingHorizontal: 12, paddingVertical: 4, borderRadius: 999 },
+  badgeText: { fontSize: 12, fontWeight: '600' },
   card: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 22,
-    borderWidth: 2,
+    borderRadius: 12,
+    borderWidth: 1,
     borderColor: COLORS.border,
     padding: 16,
     marginBottom: 18,
+    ...CARD_SHADOW,
   },
   row: {
     flexDirection: 'row',
@@ -112,12 +117,12 @@ const styles = StyleSheet.create({
     borderBottomColor: '#F1F5F9',
   },
   rowIcon: {
-    width: 36,
-    height: 36,
-    borderRadius: 11,
+    width: 34,
+    height: 34,
+    borderRadius: 8,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  rowLabel: { fontSize: 11, fontWeight: '800', color: COLORS.muted, textTransform: 'uppercase' },
-  rowValue: { fontSize: 15, fontWeight: '700', color: COLORS.ink, marginTop: 1 },
+  rowLabel: { fontSize: 11, fontWeight: '600', color: COLORS.muted, textTransform: 'uppercase', letterSpacing: 0.5 },
+  rowValue: { fontSize: 14, fontWeight: '600', color: COLORS.ink, marginTop: 1 },
 });

@@ -6,8 +6,10 @@ import com.schoolmanagement.backend.model.SchoolDocument;
 import com.schoolmanagement.backend.model.SubjectDocument;
 import com.schoolmanagement.backend.model.UserDocument;
 import com.schoolmanagement.backend.repository.ComplainRepository;
+import com.schoolmanagement.backend.repository.FeeInvoiceRepository;
 import com.schoolmanagement.backend.repository.NoticeRepository;
 import com.schoolmanagement.backend.repository.SchoolRepository;
+import com.schoolmanagement.backend.repository.StudentRecordRepository;
 import com.schoolmanagement.backend.repository.SubjectRepository;
 import com.schoolmanagement.backend.repository.UserRepository;
 import com.schoolmanagement.backend.security.JwtService;
@@ -27,6 +29,8 @@ public class SuperAdminController {
     private final SubjectRepository subjectRepository;
     private final NoticeRepository noticeRepository;
     private final ComplainRepository complainRepository;
+    private final FeeInvoiceRepository feeInvoiceRepository;
+    private final StudentRecordRepository studentRecordRepository;
     private final SchoolService schoolService;
     private final BCryptPasswordEncoder passwordEncoder;
     private final JwtService jwtService;
@@ -37,6 +41,8 @@ public class SuperAdminController {
             SubjectRepository subjectRepository,
             NoticeRepository noticeRepository,
             ComplainRepository complainRepository,
+            FeeInvoiceRepository feeInvoiceRepository,
+            StudentRecordRepository studentRecordRepository,
             SchoolService schoolService,
             BCryptPasswordEncoder passwordEncoder,
             JwtService jwtService
@@ -46,6 +52,8 @@ public class SuperAdminController {
         this.subjectRepository = subjectRepository;
         this.noticeRepository = noticeRepository;
         this.complainRepository = complainRepository;
+        this.feeInvoiceRepository = feeInvoiceRepository;
+        this.studentRecordRepository = studentRecordRepository;
         this.schoolService = schoolService;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
@@ -226,6 +234,8 @@ public class SuperAdminController {
         subjectRepository.deleteBySchool(schoolDocId);
         noticeRepository.deleteBySchool(schoolDocId);
         complainRepository.deleteBySchool(schoolDocId);
+        feeInvoiceRepository.deleteBySchool(schoolDocId);
+        studentRecordRepository.deleteBySchool(schoolDocId);
         long usersDeleted = userRepository.deleteBySchool(schoolDocId);
         schoolRepository.deleteById(schoolDocId);
 

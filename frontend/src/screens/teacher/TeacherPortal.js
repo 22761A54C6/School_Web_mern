@@ -3,13 +3,16 @@ import { ScrollView, View, Text, TouchableOpacity, StyleSheet, RefreshControl } 
 import { Ionicons } from '@expo/vector-icons';
 import api from '../../api/client';
 import { useAuth } from '../../context/AuthContext';
-import { COLORS } from '../../theme';
-import { InputField, NoticeBoard, PortalShell, PrimaryButton, StatCard, useResponsive } from '../../components/UI';
+import { CARD_SHADOW, COLORS } from '../../theme';
+import { InputField, NoticeBoard, PortalShell, PrimaryButton, StatCard, StatusBanner, useResponsive } from '../../components/UI';
 import ProfileScreen from '../shared/ProfileScreen';
+import { StaffRulesManager } from '../../components/StudentRulesPanel';
+import { useUrlTab } from '../../utils/webRouter';
 
 const TABS = [
   { key: 'home', label: 'Home', icon: 'home-outline', activeIcon: 'home' },
   { key: 'class', label: 'My Class', icon: 'people-outline', activeIcon: 'people' },
+  { key: 'rules', label: 'Rules & Timings', icon: 'shield-checkmark-outline', activeIcon: 'shield-checkmark' },
   { key: 'complain', label: 'Complain', icon: 'chatbox-ellipses-outline', activeIcon: 'chatbox-ellipses' },
   { key: 'profile', label: 'Profile', icon: 'person-outline', activeIcon: 'person' },
 ];
@@ -17,12 +20,13 @@ const TABS = [
 const TeacherPortal = () => {
   const { currentUser, logout } = useAuth();
   const { isDesktop } = useResponsive();
-  const [activeTab, setActiveTab] = useState('home');
+  const [activeTab, setActiveTab] = useUrlTab('Teacher', TABS, 'home');
   const [refreshing, setRefreshing] = useState(false);
 
   const [students, setStudents] = useState([]);
   const [subjectDetails, setSubjectDetails] = useState(null);
   const [notices, setNotices] = useState([]);
+  const [loadError, setLoadError] = useState('');
 
   const [selectedStudent, setSelectedStudent] = useState(null);
   const [marksInput, setMarksInput] = useState('');
@@ -38,6 +42,7 @@ const TeacherPortal = () => {
   const subjectId = currentUser?.teachSubject?._id;
 
   const loadData = useCallback(async () => {
+    setLoadError('');
     try {
       const [stuRes, subRes, notRes] = await Promise.all([
         classId ? api.get(`/Sclass/Students/${classId}`) : Promise.resolve({ data: [] }),
@@ -48,7 +53,7 @@ const TeacherPortal = () => {
       if (subRes.data && subRes.data._id) setSubjectDetails(subRes.data);
       setNotices(Array.isArray(notRes.data) ? notRes.data : []);
     } catch (e) {
-      // ignore
+      setLoadError('Could not load class data. Pull down to refresh.');
     }
   }, [classId, subjectId, schoolId]);
 
@@ -133,17 +138,19 @@ const TeacherPortal = () => {
     >
         {activeTab === 'home' && (
           <ScrollView
+            showsVerticalScrollIndicator={false}
             contentContainerStyle={[styles.content, isDesktop && styles.contentDesktop]}
             refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
           >
-            <View style={[styles.hero, { backgroundColor: COLORS.mintSoft, borderColor: '#A7F3D0' }]}>
-              <View style={[styles.heroIcon, { backgroundColor: COLORS.mint }]}>
-                <Ionicons name="book" size={26} color="#FFF" />
+            <StatusBanner message={loadError} variant="error" onDismiss={() => setLoadError('')} />
+            <View style={[styles.hero, { backgroundColor: '#FFFFFF', borderColor: COLORS.border }]}>
+              <View style={[styles.heroIcon, { backgroundColor: COLORS.mintSoft }]}>
+                <Ionicons name="briefcase-outline" size={22} color={COLORS.mint} />
               </View>
               <View style={{ flex: 1 }}>
-                <Text style={styles.heroTitle}>Welcome, {currentUser?.name}!</Text>
+                <Text style={styles.heroTitle}>Welcome back, {currentUser?.name}</Text>
                 <Text style={styles.heroSub}>
-                  {currentUser?.teachSubject?.subName || 'Subject'} • Class{' '}
+                  {currentUser?.teachSubject?.subName || 'Subject'} · Class{' '}
                   {currentUser?.teachSclass?.sclassName || ''}
                 </Text>
               </View>
@@ -189,7 +196,7 @@ const TeacherPortal = () => {
         )}
 
         {activeTab === 'class' && (
-          <ScrollView contentContainerStyle={[styles.content, isDesktop && styles.contentDesktop]}>
+          <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={[styles.content, isDesktop && styles.contentDesktop]}>
             <Text style={styles.pageTitle}>
               Class {currentUser?.teachSclass?.sclassName || ''} Students
             </Text>
@@ -229,7 +236,7 @@ const TeacherPortal = () => {
                     <View style={styles.actionCard}>
                       <View style={styles.actionHeader}>
                         <Text style={styles.actionTitle}>
-                          {selectedStudent.name} (Roll #{selectedStudent.rollNum})
+                          {selectedStudent.name} ({selectedStudent.rollNum})
                         </Text>
                         <TouchableOpacity onPress={() => { setSelectedStudent(null); setActionMsg(''); }}>
                           <Ionicons name="close" size={22} color={COLORS.muted} />
@@ -278,7 +285,7 @@ const TeacherPortal = () => {
         )}
 
         {activeTab === 'complain' && (
-          <ScrollView contentContainerStyle={[styles.content, isDesktop && styles.contentDesktop]} keyboardShouldPersistTaps="handled">
+          <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={[styles.content, isDesktop && styles.contentDesktop]} keyboardShouldPersistTaps="handled">
             <Text style={styles.pageTitle}>Send Feedback / Complain</Text>
             <View style={[styles.formCard, isDesktop && { maxWidth: 680 }]}>
               <InputField
@@ -301,6 +308,20 @@ const TeacherPortal = () => {
           </ScrollView>
         )}
 
+        {activeTab === 'rules' && (
+          <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={[styles.content, isDesktop && styles.contentDesktop]} keyboardShouldPersistTaps="handled">
+            <Text style={styles.pageTitle}>Teacher &amp; Student Rules, Timings &amp; Compliance</Text>
+            <StaffRulesManager
+              schoolId={schoolId}
+              students={students}
+              classId={classId || ''}
+              allowPolicyEdit={false}
+              accentColor={COLORS.mint}
+              accentDark={COLORS.mintDark}
+            />
+          </ScrollView>
+        )}
+
         {activeTab === 'profile' && <ProfileScreen />}
     </PortalShell>
   );
@@ -319,60 +340,72 @@ const styles = StyleSheet.create({
   hero: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
-    borderRadius: 22,
-    borderWidth: 2,
+    gap: 14,
+    borderRadius: 12,
+    borderWidth: 1,
     padding: 18,
     marginBottom: 16,
+    ...CARD_SHADOW,
   },
-  heroIcon: { width: 50, height: 50, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
-  heroTitle: { fontSize: 18, fontWeight: '800', color: COLORS.ink },
-  heroSub: { fontSize: 13, fontWeight: '700', color: COLORS.inkSoft, marginTop: 2 },
+  heroIcon: { width: 44, height: 44, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
+  heroTitle: { fontSize: 17, fontWeight: '700', color: COLORS.ink, letterSpacing: -0.2 },
+  heroSub: { fontSize: 13, fontWeight: '500', color: COLORS.muted, marginTop: 2 },
   statsGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' },
-  pageTitle: { fontSize: 20, fontWeight: '800', color: COLORS.ink, marginBottom: 14 },
+  pageTitle: { fontSize: 18, fontWeight: '700', color: COLORS.ink, letterSpacing: -0.2, marginBottom: 14 },
   actionCard: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 22,
-    borderWidth: 2,
+    borderRadius: 12,
+    borderWidth: 1,
     borderColor: COLORS.mint,
     padding: 16,
     marginBottom: 16,
+    ...CARD_SHADOW,
   },
   actionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 },
-  actionTitle: { fontSize: 16, fontWeight: '800', color: COLORS.ink },
+  actionTitle: { fontSize: 15, fontWeight: '700', color: COLORS.ink },
   attBtnRow: { flexDirection: 'row', gap: 10, marginBottom: 14 },
-  attBtn: { flex: 1, paddingVertical: 11, borderRadius: 12, alignItems: 'center' },
-  attBtnText: { fontSize: 13, fontWeight: '800' },
-  actionMsg: { fontSize: 13, fontWeight: '800', color: COLORS.mintDark, marginBottom: 10 },
+  attBtn: { flex: 1, paddingVertical: 10, borderRadius: 8, alignItems: 'center' },
+  attBtnText: { fontSize: 13, fontWeight: '600' },
+  actionMsg: { fontSize: 13, fontWeight: '600', color: COLORS.mintDark, marginBottom: 10 },
   listCard: {
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: '#FFFFFF',
-    borderRadius: 18,
-    borderWidth: 2,
+    borderRadius: 12,
+    borderWidth: 1,
     borderColor: COLORS.border,
     padding: 14,
     marginBottom: 10,
     gap: 12,
+    ...CARD_SHADOW,
   },
-  avatarChip: { width: 40, height: 40, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },
-  avatarChipText: { fontSize: 14, fontWeight: '800' },
-  itemTitle: { fontSize: 15, fontWeight: '800', color: COLORS.ink },
-  itemSub: { fontSize: 12, fontWeight: '600', color: COLORS.muted, marginTop: 2 },
+  avatarChip: {
+    minWidth: 44,
+    paddingHorizontal: 10,
+    paddingVertical: 7,
+    borderRadius: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  avatarChipText: { fontSize: 13, fontWeight: '700' },
+  itemTitle: { fontSize: 14, fontWeight: '700', color: COLORS.ink },
+  itemSub: { fontSize: 12, fontWeight: '500', color: COLORS.muted, marginTop: 2 },
   emptyCard: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 20,
-    borderWidth: 2,
+    borderRadius: 12,
+    borderWidth: 1,
     borderColor: COLORS.border,
     padding: 24,
     alignItems: 'center',
+    ...CARD_SHADOW,
   },
-  emptyText: { fontSize: 14, fontWeight: '700', color: COLORS.muted },
+  emptyText: { fontSize: 13, fontWeight: '500', color: COLORS.muted },
   formCard: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 22,
-    borderWidth: 2,
+    borderRadius: 12,
+    borderWidth: 1,
     borderColor: COLORS.border,
     padding: 18,
+    ...CARD_SHADOW,
   },
 });
